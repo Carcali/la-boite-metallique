@@ -1,0 +1,226 @@
+# CLAUDE.md — La boite métallique
+
+**La boite métallique** (slug technique : `la-boite-metallique`) tire son nom de la boîte en métal dans laquelle
+la grand-mère de Julien conserve toutes ses photos originales et ses papiers. L'application en est la version numérique.
+
+Application web **privée** pour cataloguer les photos scannées de la grand-mère de Julien :
+galerie, fiches personnes, arbre généalogique, dashboard KPIs, exports pour un livre InDesign.
+Moins de 30 utilisateurs (famille). Un seul développeur : Julien.
+
+Le cahier des charges complet (fonctionnalités, modèle de données, rôles, roadmap) est ici :
+@docs/PROJET.md
+
+---
+
+## Langue
+
+- **Tout le code est en anglais** : tables, colonnes, enums, variables, fonctions, fichiers, routes, commentaires, commits.
+- **Seuls les textes visibles par l'utilisateur sont en français** : libellés, messages d'erreur zod, e-mails, métadonnées de page.
+- Les explications que tu me donnes dans la conversation sont en français.
+
+---
+
+## Stack
+
+| Domaine | Outils |
+|---|---|
+| Framework | Next.js (App Router) + React + TypeScript strict |
+| UI | Tailwind CSS, shadcn/ui (Radix), lucide-react, sonner |
+| État d'URL (filtres) | nuqs |
+| Formulaires | `useActionState` + Server Actions (simples) ; react-hook-form + zod (complexes) |
+| Validation | zod (+ drizzle-zod pour dériver les schémas des tables) |
+| Base de données | PostgreSQL sur Neon, Drizzle ORM + drizzle-kit, driver `@neondatabase/serverless` |
+| Authentification | Better Auth (email + mot de passe, plugin `admin` pour les rôles) |
+| Fichiers | Cloudflare R2 via `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner`, sharp, exifr |
+| Galerie | react-photo-album + yet-another-react-lightbox, react-dropzone |
+| Tableaux | TanStack Table |
+| Texte riche | TipTap (stocké en JSON) + isomorphic-dompurify à l'affichage |
+| Graphiques | Recharts |
+| Arbre | family-chart |
+| Glisser-déposer | dnd-kit |
+| Dates | date-fns (locale `fr`) |
+| E-mails | Nodemailer (SMTP OVH) + React Email |
+| Tests | Vitest + Testing Library, Playwright |
+| Suivi d'erreurs | Sentry |
+| Hébergement / CI | Vercel (Hobby), GitHub Actions |
+
+Gestionnaire de paquets : **pnpm**. Ne pas ajouter de dépendance sans me le demander d'abord.
+
+---
+
+## Commandes
+
+```bash
+pnpm dev            # serveur de développement
+pnpm build          # build de production
+pnpm lint           # ESLint
+pnpm typecheck      # tsc --noEmit
+pnpm test           # Vitest
+pnpm test:e2e       # Playwright
+pnpm db:generate    # drizzle-kit generate (crée une migration SQL à partir du schéma)
+pnpm db:migrate     # drizzle-kit migrate (applique les migrations)
+pnpm db:studio      # drizzle-kit studio (explorer la base)
+```
+
+Avant de considérer une tâche terminée : `pnpm typecheck && pnpm lint && pnpm test` doivent passer.
+
+---
+
+## Arborescence
+
+```
+src/
+├── app/
+│   ├── (auth)/                   login, forgot-password, reset-password, invite/[token]
+│   ├── (app)/                    tout ce qui exige une session
+│   │   ├── layout.tsx            vérifie la session, navigation
+│   │   ├── dashboard/
+│   │   ├── gallery/
+│   │   ├── photos/[id]/
+│   │   ├── people/
+│   │   ├── places/               ← MODULE DE RÉFÉRENCE pour tout BREAD
+│   │   ├── chapters/
+│   │   ├── tree/
+│   │   └── admin/                super admin uniquement (users, activity)
+│   └── api/auth/[...all]/route.ts
+├── db/
+│   ├── index.ts                  connexion Neon + Drizzle
+│   └── schema/                   une entité par fichier + index.ts qui réexporte
+│       ├── auth.ts  photos.ts  people.ts  appearances.ts
+│       └── relationships.ts  places.ts  chapters.ts  activity-logs.ts  enums.ts
+├── lib/
+│   ├── auth.ts                   configuration Better Auth
+│   ├── guards.ts                 requireUser(), requireRole()
+│   ├── storage.ts                R2 : URLs signées, miniatures
+│   ├── dates.ts                  dates floues (formatFuzzyDate, parse…)
+│   ├── completion.ts             calcul de completion_score
+│   ├── mail.ts                   envoi d'e-mails
+│   └── <entity>/                 ex. places/, photos/, people/
+│       ├── validation.ts         schémas zod + types de formulaire
+│       ├── queries.ts            lectures (import 'server-only')
+│       ├── actions.ts            écritures ('use server')
+│       └── types.ts
+├── components/
+│   ├── ui/                       composants shadcn (ne pas modifier à la main sauf besoin)
+│   └── ...                       composants partagés de l'app
+└── emails/                       modèles React Email
+drizzle/                          migrations SQL générées (ne jamais modifier une migration déjà appliquée)
+docs/                             cahier des charges, décisions
+```
+
+---
+
+## Règles absolues (sécurité)
+
+1. **Toute Server Action commence par `requireUser()` ou `requireRole(...)`.** Sans exception.
+   Masquer un bouton dans l'UI n'est pas une protection.
+2. **Toute page de `(app)` appelle `requireUser()`** (ou `requireRole` pour l'admin).
+3. **Les composants n'accèdent jamais à la base.** Toujours via `lib/<entity>/queries.ts` ou `actions.ts`.
+4. Les fichiers `queries.ts`, `storage.ts`, `guards.ts`, `auth.ts`, `mail.ts` commencent par `import 'server-only'`.
+5. **Toute donnée entrante est validée par zod** dans l'action, même si le formulaire valide déjà côté client.
+6. **Les identifiants passés aux actions** se fixent avec `.bind(null, id)`, jamais via un champ caché.
+7. **Le bucket R2 est privé.** Les images ne sont servies que par URL signée (`lib/storage.ts`), jamais par URL publique.
+8. **Pas d'inscription publique** (`disableSignUp: true`). Les comptes sont créés par le super admin, via invitation.
+9. **Le site n'est pas indexé** : `X-Robots-Tag: noindex, nofollow` dans le middleware, `robots.txt` en `Disallow: /`,
+   `robots: { index: false }` dans les métadonnées.
+10. **Aucun secret dans le code ni dans le repo.** Tout passe par les variables d'environnement.
+11. Le HTML issu de TipTap est **toujours nettoyé** (DOMPurify) avant affichage.
+
+---
+
+## Conventions de code
+
+### Nommage
+- **SQL** : tables au pluriel en `snake_case` (`photos`, `people`, `places`, `chapters`, `appearances`, `relationships`),
+  colonnes en `snake_case` (`date_start`, `place_id`), clés étrangères en `<entity>_id`,
+  horodatages en `<action>_at` (`created_at`, `last_login_at`), booléens en `is_` / `has_`.
+  Éviter les mots réservés SQL (`order` → `sort_order`).
+- **Enums** : nom en `snake_case` (`date_precision`), valeurs en minuscules anglaises (`day`, `circa`, `parent_of`).
+- **TypeScript** : propriétés et variables en `camelCase` (`dateStart`), types et composants en `PascalCase`
+  (`Photo`, `NewPhoto`, `PlaceForm`), constantes globales en `UPPER_SNAKE_CASE` (`PAGE_SIZE`).
+- **Fichiers** en `kebab-case` (`gallery-grid.tsx`, `delete-button.tsx`).
+- **Routes** en anglais, au pluriel pour les collections (`/places`, `/places/[id]/edit`, `/places/new`).
+- **Verbes des fonctions** : `list…`, `get…`, `create…`, `update…`, `delete…`
+  (`listPlaces`, `getPlace`, `createPlace`, `updatePlace`, `deletePlace`).
+- Booléens en `is…` / `has…` / `can…` (`isPending`, `canEdit`).
+
+### Server / Client Components
+- **Server Component par défaut.** `'use client'` uniquement pour l'interaction (état, événements, hooks).
+- Découpage type d'un module :
+  - `page.tsx` (serveur) : vérifie la session, lit `params` / `searchParams`, appelle les queries, prépare les données ;
+  - composant client nommé (`gallery-grid.tsx`, `place-form.tsx`) : uniquement l'interactivité ;
+  - la logique et les requêtes vivent dans `lib/`, jamais dans les composants.
+- `params` et `searchParams` sont des `Promise` : toujours les `await`.
+
+### BREAD
+- **Le module `places` est le modèle de référence.** Tout nouveau BREAD reproduit sa structure :
+  `db/schema/<entity>.ts` → `lib/<entity>/validation.ts` → `queries.ts` → `actions.ts` →
+  `app/(app)/<entity>/page.tsx` (Browse) → `<entity>-form.tsx` → `new/page.tsx` (Add) → `[id]/page.tsx` (Read) →
+  `[id]/edit/page.tsx` (Edit) → `[id]/delete-button.tsx` (Delete).
+- Une action d'écriture suit toujours : **droits → validation zod → requête → `revalidatePath` → `redirect`**.
+- En cas d'erreur de validation, l'action renvoie `{ errors, values }` pour réafficher la saisie.
+- Toute écriture qui touche une photo ou ses `appearances` **recalcule `completionScore`** via `lib/completion.ts`,
+  dans la même transaction.
+
+### Base de données
+- Le schéma Drizzle est la source unique de vérité. Types via `$inferSelect` / `$inferInsert`.
+- Toute modification de schéma → `pnpm db:generate`, relire le SQL généré, puis `pnpm db:migrate`.
+- Ne jamais modifier une migration déjà appliquée : en créer une nouvelle.
+- Indexer les colonnes filtrées ou triées (dates, clés étrangères, `completion_score`).
+- Les enums partagés sont déclarés dans `db/schema/enums.ts`.
+
+### Dates floues
+- Toujours le trio `<prefix>_start` / `<prefix>_end` / `<prefix>_precision`
+  (enum `date_precision` : `day`, `month`, `year`, `decade`, `circa`).
+- Affichage via `formatFuzzyDate()` dans `lib/dates.ts`, en français
+  (« 12 juin 1958 », « juin 1958 », « années 60 », « vers 1950 »).
+
+### Images
+- Clés R2 : original dans `originals/<uuid>.<ext>`, dérivés dans `thumbs/<uuid>.webp` (400 px)
+  et `web/<uuid>.webp` (1600 px).
+- Upload direct navigateur → R2 par URL signée (contourne la limite de taille de Vercel).
+- `width` et `height` sont lues avec sharp à l'upload et stockées en base (nécessaires à la grille).
+
+### UI
+- Textes de l'interface **en français**.
+- Composants shadcn/ui en priorité ; Tailwind pour le reste, avec les tokens du thème (pas de couleurs en dur).
+- Accessibilité : labels sur tous les champs, `alt` sur toutes les images, navigation au clavier, contrastes AA.
+- Filtres et pagination stockés dans l'URL (nuqs), pour des vues partageables.
+- États vides, états de chargement (`loading.tsx`) et erreurs (`error.tsx`) prévus pour chaque page.
+
+---
+
+## Variables d'environnement
+
+Liste tenue à jour dans `.env.example` (jamais de valeurs réelles) :
+
+```
+DATABASE_URL=
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=
+R2_ACCOUNT_ID=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_BUCKET=
+SMTP_HOST=
+SMTP_PORT=
+SMTP_USER=
+SMTP_PASSWORD=
+MAIL_FROM=
+SENTRY_DSN=
+```
+
+---
+
+## Façon de travailler
+
+- **Avancer par petites étapes** : un module ou une fonctionnalité à la fois, avec un commit par étape.
+- Pour toute tâche touchant plusieurs fichiers ou le schéma : **proposer un plan d'abord**, attendre mon accord.
+- Expliquer brièvement les choix techniques : je viens du PHP et j'apprends cette stack.
+- Ne pas modifier de fichiers hors du périmètre demandé.
+- Signaler tout doute plutôt que deviner (champ manquant, règle métier floue).
+- Écrire des tests Vitest pour la logique pure (`dates.ts`, `completion.ts`, schémas zod)
+  et un test Playwright par parcours critique (connexion, ajout de photo, édition).
+- Commits en anglais au format Conventional Commits : `type(scope): description`
+  (`feat(places): add BREAD`, `fix(gallery): pagination offset`).
+- Branche `main` protégée : travailler sur des branches `feat/…`, `fix/…`.
