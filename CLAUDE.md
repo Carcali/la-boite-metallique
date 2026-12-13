@@ -41,6 +41,7 @@ Le cahier des charges complet (fonctionnalités, modèle de données, rôles, ro
 | Dates | date-fns (locale `fr`) |
 | E-mails | Nodemailer (SMTP OVH) + React Email |
 | Tests | Vitest + Testing Library, Playwright |
+| Formatage | Prettier + prettier-plugin-tailwindcss (tri des classes Tailwind) |
 | Suivi d'erreurs | Sentry |
 | Hébergement / CI | Vercel (Hobby), GitHub Actions |
 
@@ -54,7 +55,8 @@ Gestionnaire de paquets : **pnpm**. Ne pas ajouter de dépendance sans me le dem
 pnpm dev            # serveur de développement
 pnpm build          # build de production
 pnpm lint           # ESLint
-pnpm typecheck      # tsc --noEmit
+pnpm format         # Prettier (format:check pour vérifier sans modifier)
+pnpm typecheck      # next typegen + tsc --noEmit
 pnpm test           # Vitest
 pnpm test:e2e       # Playwright
 pnpm db:generate    # drizzle-kit generate (crée une migration SQL à partir du schéma)
@@ -70,6 +72,7 @@ Avant de considérer une tâche terminée : `pnpm typecheck && pnpm lint && pnpm
 
 ```
 src/
+├── proxy.ts                      en-têtes globaux (noindex) et redirection vers /login (ex-middleware, Next.js 16)
 ├── app/
 │   ├── (auth)/                   login, forgot-password, reset-password, invite/[token]
 │   ├── (app)/                    tout ce qui exige une session
@@ -121,7 +124,7 @@ docs/                             cahier des charges, décisions
 6. **Les identifiants passés aux actions** se fixent avec `.bind(null, id)`, jamais via un champ caché.
 7. **Le bucket R2 est privé.** Les images ne sont servies que par URL signée (`lib/storage.ts`), jamais par URL publique.
 8. **Pas d'inscription publique** (`disableSignUp: true`). Les comptes sont créés par le super admin, via invitation.
-9. **Le site n'est pas indexé** : `X-Robots-Tag: noindex, nofollow` dans le middleware, `robots.txt` en `Disallow: /`,
+9. **Le site n'est pas indexé** : `X-Robots-Tag: noindex, nofollow` dans `src/proxy.ts`, `robots.txt` en `Disallow: /`,
    `robots: { index: false }` dans les métadonnées.
 10. **Aucun secret dans le code ni dans le repo.** Tout passe par les variables d'environnement.
 11. Le HTML issu de TipTap est **toujours nettoyé** (DOMPurify) avant affichage.
