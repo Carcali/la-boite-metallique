@@ -91,10 +91,11 @@ src/
 │   │   └── admin/                super admin uniquement (users, activity)
 │   └── api/auth/[...all]/route.ts
 ├── db/
-│   ├── index.ts                  connexion Neon + Drizzle
+│   ├── index.ts                  connexion PostgreSQL (postgres.js) + Drizzle
 │   └── schema/                   une entité par fichier + index.ts qui réexporte
 │       ├── auth.ts  photos.ts  people.ts  appearances.ts
-│       └── relationships.ts  places.ts  chapters.ts  activity-logs.ts  enums.ts
+│       ├── relationships.ts  places.ts  chapters.ts  activity-logs.ts  enums.ts
+│       └── fuzzy-date.ts         contraintes CHECK communes aux dates floues
 ├── lib/
 │   ├── auth.ts                   configuration Better Auth
 │   ├── guards.ts                 getCurrentUser(), requireUser(), requireRole()
@@ -183,6 +184,13 @@ docs/                             cahier des charges, décisions
 
 ### Base de données
 - Le schéma Drizzle est la source unique de vérité. Types via `$inferSelect` / `$inferInsert`.
+  Vue d'ensemble des entités (MCD et passage aux tables) : `docs/mcd.md`.
+- Identifiants des entités métier : `integer().primaryKey().generatedAlwaysAsIdentity()` (pas de `serial`).
+  Les tables de Better Auth gardent leurs identifiants `text`.
+- Dates sans heure en `date({ mode: "string" })` (`"1958-06-12"`), pour éviter tout décalage de fuseau horaire.
+- Les contraintes `unique` et `check` sont nommées explicitement en `snake_case` (`photos_front_key_unique`).
+- Une règle métier vérifiable en base l'est par une contrainte (`check`, `references` avec `onDelete`),
+  en plus de la validation zod.
 - Toute modification de schéma → `pnpm db:generate`, relire le SQL généré, puis `pnpm db:migrate`.
 - Ne jamais modifier une migration déjà appliquée : en créer une nouvelle.
 - Indexer les colonnes filtrées ou triées (dates, clés étrangères, `completion_score`).
@@ -191,6 +199,8 @@ docs/                             cahier des charges, décisions
 ### Dates floues
 - Toujours le trio `<prefix>_start` / `<prefix>_end` / `<prefix>_precision`
   (enum `date_precision` : `day`, `month`, `year`, `decade`, `circa`).
+- En base, chaque trio reçoit les contraintes de `fuzzyDateChecks()` (`db/schema/fuzzy-date.ts`) :
+  tout rempli ou tout vide, et `start ≤ end`.
 - Affichage via `formatFuzzyDate()` dans `lib/dates.ts`, en français
   (« 12 juin 1958 », « juin 1958 », « années 60 », « vers 1950 »).
 
