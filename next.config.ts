@@ -1,16 +1,13 @@
+import path from "node:path";
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+  sassOptions: {
+    // Lets any .scss file write `@use "mixins" as *;` instead of a relative path.
+    loadPaths: [path.join(process.cwd(), "src/styles")],
   },
 };
 

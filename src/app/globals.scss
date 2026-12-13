@@ -1,0 +1,26 @@
+// Global styles, imported once in layout.tsx. Component styles live in
+// <component>.module.scss files next to their .tsx.
+
+@use "reset";
+@use "tokens";
+@use "mixins" as *;
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-foreground);
+  background-color: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  @include focus-ring;
+}

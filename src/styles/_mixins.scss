@@ -1,0 +1,38 @@
+// Shared Sass helpers. They output nothing by themselves, so any CSS Module
+// can load them with `@use "mixins" as *;`.
+
+@use "sass:map";
+
+$breakpoints: (
+  sm: 40rem,
+  md: 48rem,
+  lg: 64rem,
+  xl: 80rem,
+);
+
+// Mobile first: styles inside apply from the given width upwards.
+// Usage: @include up(md) { … }
+@mixin up($name) {
+  @media (min-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}
+
+// Visible focus indicator for keyboard navigation (accessibility).
+@mixin focus-ring {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+// Hidden on screen, still read by screen readers.
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
