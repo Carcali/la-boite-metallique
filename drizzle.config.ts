@@ -11,6 +11,8 @@ export default defineConfig({
   dialect: "postgresql",
   schema: "./src/db/schema/index.ts",
   out: "./drizzle",
+  // Must match the casing option in src/db/index.ts.
+  casing: "snake_case",
   // Only db:migrate and db:studio connect; db:generate works without a database.
   dbCredentials: { url: process.env.DATABASE_URL ?? "" },
 });

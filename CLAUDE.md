@@ -29,7 +29,7 @@ Le cahier des charges complet (fonctionnalités, modèle de données, rôles, ro
 | État d'URL (filtres) | nuqs |
 | Formulaires | `useActionState` + Server Actions (simples) ; react-hook-form + zod (complexes) |
 | Validation | zod (+ drizzle-zod pour dériver les schémas des tables) |
-| Base de données | PostgreSQL sur Neon, Drizzle ORM + drizzle-kit, driver `@neondatabase/serverless` |
+| Base de données | PostgreSQL 18 (Docker en développement), Drizzle ORM + drizzle-kit, driver `postgres` (postgres.js) |
 | Authentification | Better Auth (email + mot de passe, plugin `admin` pour les rôles) |
 | Fichiers | Cloudflare R2 via `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner`, sharp, exifr |
 | Galerie | react-photo-album + yet-another-react-lightbox, react-dropzone |
@@ -59,6 +59,8 @@ pnpm format         # Prettier (format:check pour vérifier sans modifier)
 pnpm typecheck      # next typegen + tsc --noEmit
 pnpm test           # Vitest
 pnpm test:e2e       # Playwright
+pnpm db:up          # démarre PostgreSQL dans Docker (port 5434), à lancer avant pnpm dev
+pnpm db:down        # arrête le conteneur (les données sont conservées)
 pnpm db:generate    # drizzle-kit generate (crée une migration SQL à partir du schéma)
 pnpm db:migrate     # drizzle-kit migrate (applique les migrations)
 pnpm db:studio      # drizzle-kit studio (explorer la base)
@@ -107,6 +109,7 @@ src/
 │   ├── ui/                       composants shadcn (ne pas modifier à la main sauf besoin)
 │   └── ...                       composants partagés de l'app
 └── emails/                       modèles React Email
+compose.yaml                      PostgreSQL de développement (Docker)
 drizzle/                          migrations SQL générées (ne jamais modifier une migration déjà appliquée)
 docs/                             cahier des charges, décisions
 ```
@@ -119,7 +122,7 @@ docs/                             cahier des charges, décisions
    Masquer un bouton dans l'UI n'est pas une protection.
 2. **Toute page de `(app)` appelle `requireUser()`** (ou `requireRole` pour l'admin).
 3. **Les composants n'accèdent jamais à la base.** Toujours via `lib/<entity>/queries.ts` ou `actions.ts`.
-4. Les fichiers `queries.ts`, `storage.ts`, `guards.ts`, `auth.ts`, `mail.ts` commencent par `import 'server-only'`.
+4. Les fichiers `db/index.ts`, `queries.ts`, `storage.ts`, `guards.ts`, `auth.ts`, `mail.ts` commencent par `import 'server-only'`.
 5. **Toute donnée entrante est validée par zod** dans l'action, même si le formulaire valide déjà côté client.
 6. **Les identifiants passés aux actions** se fixent avec `.bind(null, id)`, jamais via un champ caché.
 7. **Le bucket R2 est privé.** Les images ne sont servies que par URL signée (`lib/storage.ts`), jamais par URL publique.
@@ -198,7 +201,10 @@ docs/                             cahier des charges, décisions
 Liste tenue à jour dans `.env.example` (jamais de valeurs réelles) :
 
 ```
-DATABASE_URL=
+POSTGRES_USER=          # base Docker de développement
+POSTGRES_PASSWORD=
+POSTGRES_DB=
+DATABASE_URL=           # postgres://<user>:<password>@localhost:5434/<db> en développement
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=
 R2_ACCOUNT_ID=
