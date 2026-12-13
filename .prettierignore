@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+drizzle/
+playwright-report/
+test-results/
+# Docs are written by hand: keep their layout as is.
+*.md
