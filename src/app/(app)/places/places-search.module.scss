@@ -1,0 +1,31 @@
+@use "mixins" as *;
+
+.search {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  max-width: 28rem;
+}
+
+.label {
+  @include visually-hidden;
+}
+
+.icon {
+  position: absolute;
+  left: var(--space-3);
+  color: var(--color-muted-foreground);
+  pointer-events: none;
+}
+
+// Two classes: wins over the base padding of the Input component.
+.search .input {
+  padding-left: var(--space-8);
+}
+
+.pending {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}

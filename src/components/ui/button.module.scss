@@ -9,6 +9,7 @@
   font-weight: var(--weight-medium);
   line-height: var(--leading-tight);
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
@@ -43,6 +44,19 @@
 
   &:hover:not(:disabled) {
     background-color: var(--color-muted);
+  }
+}
+
+.danger {
+  color: var(--color-destructive-foreground);
+  background-color: var(--color-destructive);
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(
+      in oklch,
+      var(--color-destructive),
+      var(--color-foreground) 15%
+    );
   }
 }
 

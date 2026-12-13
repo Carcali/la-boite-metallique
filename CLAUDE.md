@@ -92,6 +92,8 @@ src/
 │   └── api/auth/[...all]/route.ts
 ├── db/
 │   ├── index.ts                  connexion PostgreSQL (postgres.js) + Drizzle
+│   ├── collation.ts              inFrenchOrder() : tri alphabétique français (accents)
+│   ├── errors.ts                 isForeignKeyViolation() : suppression refusée par la base
 │   └── schema/                   une entité par fichier + index.ts qui réexporte
 │       ├── auth.ts  photos.ts  people.ts  appearances.ts
 │       ├── relationships.ts  places.ts  chapters.ts  activity-logs.ts  enums.ts
@@ -99,7 +101,9 @@ src/
 ├── lib/
 │   ├── auth.ts                   configuration Better Auth
 │   ├── guards.ts                 getCurrentUser(), requireUser(), requireRole()
-│   ├── roles.ts                  rôles (super_admin, editor, viewer), libellés, permissions Better Auth
+│   ├── roles.ts                  rôles, libellés, EDITOR_ROLES / DELETER_ROLES, canEdit(), canDelete()
+│   ├── validation.ts             zod commun : idSchema, parseId() (segment d'URL), readText() (FormData)
+│   ├── use-action-form.ts        useActionForm() : useActionState sans réinitialisation du formulaire
 │   ├── rate-limit.ts             limiteur d'échecs en mémoire (connexion)
 │   ├── session/                  connexion / déconnexion : validation.ts, actions.ts
 │   ├── storage.ts                R2 : URLs signées, miniatures
@@ -108,12 +112,14 @@ src/
 │   ├── mail.ts                   envoi d'e-mails
 │   └── <entity>/                 ex. places/, photos/, people/
 │       ├── validation.ts         schémas zod + types de formulaire
+│       ├── search-params.ts      paramètres d'URL (nuqs) : recherche, pagination, filtres
 │       ├── queries.ts            lectures (import 'server-only')
 │       ├── actions.ts            écritures ('use server')
-│       └── types.ts
+│       └── …                     logique pure du module si besoin (ex. places/usage.ts)
 ├── components/
-│   ├── ui/                       composants de base (bouton, champ, dialogue…) : Radix + .module.scss
-│   └── ...                       composants partagés de l'app
+│   ├── ui/                       composants de base : button, button-link, field, input, table, pagination,
+│   │                             alert-dialog (Radix)… chacun avec son .module.scss
+│   └── ...                       composants partagés : app-nav, page-header, page-loading, empty-state…
 ├── styles/                       Sass partagé, chargé par son nom (`@use "mixins" as *;`)
 │   ├── _tokens.scss              variables CSS du thème (couleurs clair/sombre, espacements, typo)
 │   ├── _mixins.scss              points de rupture, anneau de focus, visually-hidden
@@ -121,7 +127,7 @@ src/
 └── emails/                       modèles React Email
 compose.yaml                      PostgreSQL de développement (Docker)
 scripts/                          scripts en ligne de commande (tsx), ex. create-user.mts
-e2e/                              tests Playwright (+ compte de test créé par global-setup.ts)
+e2e/                              tests Playwright (+ comptes de test lecteur et super admin, créés par global-setup.ts)
 drizzle/                          migrations SQL générées (ne jamais modifier une migration déjà appliquée)
 docs/                             cahier des charges, décisions
 ```
@@ -177,8 +183,22 @@ docs/                             cahier des charges, décisions
   `db/schema/<entity>.ts` → `lib/<entity>/validation.ts` → `queries.ts` → `actions.ts` →
   `app/(app)/<entity>/page.tsx` (Browse) → `<entity>-form.tsx` → `new/page.tsx` (Add) → `[id]/page.tsx` (Read) →
   `[id]/edit/page.tsx` (Edit) → `[id]/delete-button.tsx` (Delete).
+  Chaque page a son `loading.tsx` (`<PageLoading />`), et `[id]/` a son `not-found.tsx`.
 - Une action d'écriture suit toujours : **droits → validation zod → requête → `revalidatePath` → `redirect`**.
 - En cas d'erreur de validation, l'action renvoie `{ errors, values }` pour réafficher la saisie.
+- **Droits** : lecture pour tous (`requireUser()`), ajout et modification avec `requireRole(...EDITOR_ROLES)`,
+  suppression avec `requireRole(...DELETER_ROLES)`, dans la page **et** dans l'action.
+  Les boutons sont masqués avec `canEdit(user.role)` / `canDelete(user.role)`.
+- **Identifiants** : dans une page, `parseId((await params).id)` puis `notFound()` si invalide ou absent ;
+  dans une action, l'id lié par `.bind()` passe par le navigateur : le revérifier avec `idSchema.parse(id)`.
+- `generateMetadata` qui lit la base appelle aussi `requireUser()`.
+- **Formulaires** : `useActionForm()` (`lib/use-action-form.ts`) et `<form action={formAction} onSubmit={onSubmit}>`.
+  Avec `useActionState` seul, React réinitialise le formulaire en différé et efface une correction faite après
+  une erreur de validation.
+- **Liste** : recherche et pagination dans l'URL (`search-params.ts` + nuqs), lues côté serveur par le loader,
+  mises à jour côté client par `useQueryStates(…, { shallow: false })`. Textes triés avec `inFrenchOrder()`.
+- **Suppression** : confirmation dans `AlertDialog` ; une entité encore utilisée est refusée avec le détail des
+  usages (vérifié avant la requête, et `isForeignKeyViolation()` si la base refuse quand même).
 - Toute écriture qui touche une photo ou ses `appearances` **recalcule `completionScore`** via `lib/completion.ts`,
   dans la même transaction.
 

@@ -9,6 +9,11 @@
   font-weight: var(--weight-medium);
 }
 
+.hint {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
 .error {
   font-size: var(--text-sm);
   color: var(--color-destructive);

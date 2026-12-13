@@ -43,8 +43,9 @@ pnpm exec playwright install chromium
 ```
 
 L'inscription publique n'existe pas : `pnpm auth:create-admin` est le seul moyen de créer le premier compte.
-Les tests de bout en bout créent aussi, s'il n'existe pas, un compte de test `e2e@example.test` (rôle lecteur)
-dans la base de développement.
+Les tests de bout en bout créent aussi, s'ils n'existent pas, deux comptes de test dans la base de développement :
+`e2e@example.test` (lecteur) et `e2e-admin@example.test` (super admin). Leurs mots de passe sont dans
+`e2e/test-account.ts` : ne jamais lancer ces tests sur une base de production.
 
 Quand une nouvelle variable apparaît dans `.env.example`, l'ajouter à la main dans `.env.local`.
 

@@ -1,0 +1,20 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  border: 1px dashed var(--color-input);
+  border-radius: var(--radius-lg);
+}
+
+.title {
+  font-weight: var(--weight-medium);
+}
+
+.description {
+  max-width: 32rem;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
