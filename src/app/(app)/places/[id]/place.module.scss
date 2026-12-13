@@ -1,0 +1,35 @@
+@use "mixins" as *;
+
+.details {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 48rem;
+
+  @include up(sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  dt {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+  }
+
+  dd {
+    font-weight: var(--weight-medium);
+    overflow-wrap: anywhere;
+  }
+}
+
+.missing {
+  font-weight: var(--weight-normal);
+  color: var(--color-muted-foreground);
+}

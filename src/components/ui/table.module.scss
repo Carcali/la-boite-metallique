@@ -1,0 +1,38 @@
+.wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.table {
+  width: 100%;
+  font-size: var(--text-sm);
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: var(--weight-medium);
+    color: var(--color-muted-foreground);
+    white-space: nowrap;
+    background-color: var(--color-surface);
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--color-border);
+  }
+
+  tbody tr:hover {
+    background-color: var(--color-surface);
+  }
+
+  a {
+    font-weight: var(--weight-medium);
+    color: inherit;
+  }
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { AppNav, AppNavFallback } from "@/components/app-nav";
 import { UserMenu } from "@/components/user-menu";
 
 import styles from "./app-layout.module.scss";
@@ -12,9 +13,14 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <header className={styles.header}>
-        <Link href="/dashboard" className={styles.brand}>
-          La boite métallique
-        </Link>
+        <div className={styles.start}>
+          <Link href="/dashboard" className={styles.brand}>
+            La boite métallique
+          </Link>
+          <Suspense fallback={<AppNavFallback />}>
+            <AppNav />
+          </Suspense>
+        </div>
         {/* The menu reads the session, so it streams in after the shell. */}
         <Suspense fallback={null}>
           <UserMenu />

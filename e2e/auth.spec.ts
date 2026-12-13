@@ -1,13 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { TEST_ACCOUNT } from "./test-account";
+import { submitLogin, TEST_ACCOUNTS } from "./test-account";
 
-async function signIn(page: Page, email: string, password: string) {
-  await page.goto("/login");
-  await page.getByLabel("Adresse e-mail").fill(email);
-  await page.getByLabel("Mot de passe").fill(password);
-  await page.getByRole("button", { name: "Se connecter" }).click();
-}
+const TEST_ACCOUNT = TEST_ACCOUNTS.viewer;
 
 test.describe("authentication", () => {
   test("a protected page sends visitors to the login page", async ({
@@ -30,7 +25,7 @@ test.describe("authentication", () => {
   });
 
   test("a wrong password is refused", async ({ page }) => {
-    await signIn(page, TEST_ACCOUNT.email, "not-the-password");
+    await submitLogin(page, TEST_ACCOUNT.email, "not-the-password");
     // Filtered by text: Next.js adds its own empty role="alert" route announcer.
     await expect(
       page
@@ -45,7 +40,7 @@ test.describe("authentication", () => {
   });
 
   test("signing in and out", async ({ page }) => {
-    await signIn(page, TEST_ACCOUNT.email, TEST_ACCOUNT.password);
+    await submitLogin(page, TEST_ACCOUNT.email, TEST_ACCOUNT.password);
     await expect(page).toHaveURL("/dashboard");
     await expect(
       page.getByRole("heading", { name: "Bonjour Testeur" }),

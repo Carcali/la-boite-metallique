@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import styles from "./button.module.scss";
 
 type ButtonProps = ComponentProps<"button"> & {
-  variant?: "primary" | "secondary" | "ghost";
+  variant?: "primary" | "secondary" | "ghost" | "danger";
 };
 
 export function Button({
