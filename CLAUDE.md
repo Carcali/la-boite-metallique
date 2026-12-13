@@ -193,8 +193,9 @@ docs/                             cahier des charges, décisions
   dans une action, l'id lié par `.bind()` passe par le navigateur : le revérifier avec `idSchema.parse(id)`.
 - `generateMetadata` qui lit la base appelle aussi `requireUser()`.
 - **Formulaires** : `useActionForm()` (`lib/use-action-form.ts`) et `<form action={formAction} onSubmit={onSubmit}>`.
-  Avec `useActionState` seul, React réinitialise le formulaire en différé et efface une correction faite après
-  une erreur de validation.
+  Constaté sur le formulaire des lieux : avec `useActionState` seul, après deux erreurs de validation, React a
+  réinitialisé le formulaire juste avant l'envoi suivant et effacé la correction. Non reproduit sur le formulaire
+  de connexion (test e2e « the right password works after wrong ones »), qui reste en `useActionState`.
 - **Liste** : recherche et pagination dans l'URL (`search-params.ts` + nuqs), lues côté serveur par le loader,
   mises à jour côté client par `useQueryStates(…, { shallow: false })`. Textes triés avec `inFrenchOrder()`.
 - **Suppression** : confirmation dans `AlertDialog` ; une entité encore utilisée est refusée avec le détail des
