@@ -1,0 +1,33 @@
+@use "mixins" as *;
+
+.header {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4rem;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+
+  @include up(md) {
+    padding-inline: var(--space-8);
+  }
+}
+
+.brand {
+  font-weight: var(--weight-semibold);
+  color: inherit;
+  text-decoration: none;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 80rem;
+  padding: var(--space-6) var(--space-4);
+  margin-inline: auto;
+
+  @include up(md) {
+    padding: var(--space-8);
+  }
+}

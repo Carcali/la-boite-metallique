@@ -16,9 +16,12 @@
     "db:down": "docker compose --env-file .env.local down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "auth:create-admin": "tsx --conditions=react-server scripts/create-user.mts --role super_admin",
+    "auth:create-user": "tsx --conditions=react-server scripts/create-user.mts"
   },
   "dependencies": {
+    "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
@@ -26,7 +29,8 @@
     "radix-ui": "^1.8.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
@@ -42,6 +46,7 @@
     "jsdom": "^31.2.0",
     "prettier": "^3.10.2",
     "sass": "^1.109.0",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },

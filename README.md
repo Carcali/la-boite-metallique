@@ -24,18 +24,27 @@ pnpm install
 
 # 2. Créer sa configuration locale à partir du modèle (copier, ne pas renommer)
 cp .env.example .env.local
-#    puis remplir au minimum POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB
-#    et DATABASE_URL (le format est indiqué dans le fichier)
+#    puis remplir au minimum :
+#    - POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB et DATABASE_URL
+#    - BETTER_AUTH_SECRET (openssl rand -base64 32)
+#    - BETTER_AUTH_URL=http://localhost:3000
 
 # 3. Démarrer la base de données (Docker Desktop doit être lancé)
 pnpm db:up
 
-# 4. Créer les tables (dès que des migrations existent dans drizzle/)
+# 4. Créer les tables
 pnpm db:migrate
 
-# 5. Installer le navigateur des tests de bout en bout
+# 5. Créer son compte super admin (nom, e-mail, mot de passe demandés)
+pnpm auth:create-admin
+
+# 6. Installer le navigateur des tests de bout en bout
 pnpm exec playwright install chromium
 ```
+
+L'inscription publique n'existe pas : `pnpm auth:create-admin` est le seul moyen de créer le premier compte.
+Les tests de bout en bout créent aussi, s'il n'existe pas, un compte de test `e2e@example.test` (rôle lecteur)
+dans la base de développement.
 
 Quand une nouvelle variable apparaît dans `.env.example`, l'ajouter à la main dans `.env.local`.
 
@@ -89,3 +98,5 @@ La CI (GitHub Actions) relance ces vérifications et le build sur chaque pull re
 | `pnpm db:generate` | crée une migration SQL à partir du schéma Drizzle |
 | `pnpm db:migrate` | applique les migrations à la base |
 | `pnpm db:studio` | interface web pour explorer la base |
+| `pnpm auth:create-admin` | crée un compte super admin (questions dans le terminal) |
+| `pnpm auth:create-user` | crée un compte, rôle `viewer` par défaut (`--role editor` pour un éditeur) |
