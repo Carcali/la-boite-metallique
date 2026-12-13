@@ -173,14 +173,19 @@ Les photos anciennes sont rarement datées précisément. Toute date est stocké
 | 12 juin 1958 | 1958-06-12 | 1958-06-12 | `day` |
 | juin 1958 | 1958-06-01 | 1958-06-30 | `month` |
 | 1958 | 1958-01-01 | 1958-12-31 | `year` |
-| années 60 | 1960-01-01 | 1969-12-31 | `decade` |
+| années 1960 | 1960-01-01 | 1969-12-31 | `decade` |
 | vers 1950 | 1948-01-01 | 1952-12-31 | `circa` |
 
 - « vers » couvre ± 2 ans autour de l'année saisie (constante dans `lib/dates.ts`).
 - Les trois champs sont tous remplis ou tous vides, et `date_start ≤ date_end` (contraintes en base).
 - Le tri se fait sur `date_start`.
 - Le formulaire propose une saisie guidée (choix de la précision, puis champs adaptés).
-- Affichage en français via `formatFuzzyDate()` (`lib/dates.ts`) : « 12 juin 1958 », « juin 1958 », « années 60 », « vers 1950 ».
+- Affichage en français via `formatFuzzyDate()` (`lib/dates.ts`) : « 12 juin 1958 », « 1er juin 1958 », « juin 1958 »,
+  « 1958 », « années 1960 », « vers 1950 ».
+- On choisit la précision la plus fine connue : une année exacte (« 1967 ») plutôt qu'une décennie.
+- Les décennies s'affichent toujours en entier (« années 1960 »), pour éviter toute ambiguïté
+  (« années 10 » : 1910 ou 2010 ?).
+- Années acceptées à la saisie : de 1500 à 2100 (garde-fou contre les fautes de frappe, ex. « 195 »).
 
 ---
 
@@ -197,9 +202,21 @@ et stocké en base pour être triable et filtrable. Pondération initiale (à aj
 | Au moins une `appearance` | 25 |
 | `caption` renseignée | 20 |
 
-Les apparitions `unconfirmed` ne comptent qu'à moitié. Un score similaire existe pour les fiches `Person`
-(`first_name`, `last_name`, date de naissance, au moins une photo, portrait), stocké dans
-`people.completion_score` et qui détermine `status`.
+Les apparitions comptent une seule fois, quel que soit leur nombre, et **quelle que soit leur certitude** :
+on ne peut pas nommer à coup sûr toutes les personnes d'une photo, et une apparition `unconfirmed`
+ne la rend pas moins documentée. Un texte vide ou fait d'espaces ne compte pas.
+
+Un score similaire existe pour les fiches `Person`, stocké dans `people.completion_score` :
+
+| Critère | Poids |
+|---|---|
+| `first_name` renseigné | 20 |
+| `last_name` renseigné | 20 |
+| Date de naissance renseignée (`birth_date_start`) | 20 |
+| Au moins une `appearance` | 20 |
+| `portrait_photo_id` renseigné | 20 |
+
+`status` vaut `complete` à 100, `incomplete` en dessous. Le métier (`job`) ne compte pas : il est souvent inconnu.
 
 ---
 
