@@ -25,7 +25,7 @@ Le cahier des charges complet (fonctionnalités, modèle de données, rôles, ro
 | Domaine | Outils |
 |---|---|
 | Framework | Next.js (App Router) + React + TypeScript strict |
-| UI | Tailwind CSS, shadcn/ui (Radix), lucide-react, sonner |
+| UI | Sass (CSS Modules), Radix (`radix-ui`, composants accessibles non stylés), lucide-react, sonner |
 | État d'URL (filtres) | nuqs |
 | Formulaires | `useActionState` + Server Actions (simples) ; react-hook-form + zod (complexes) |
 | Validation | zod (+ drizzle-zod pour dériver les schémas des tables) |
@@ -41,7 +41,7 @@ Le cahier des charges complet (fonctionnalités, modèle de données, rôles, ro
 | Dates | date-fns (locale `fr`) |
 | E-mails | Nodemailer (SMTP OVH) + React Email |
 | Tests | Vitest + Testing Library, Playwright |
-| Formatage | Prettier + prettier-plugin-tailwindcss (tri des classes Tailwind) |
+| Formatage | Prettier (TS, SCSS, JSON, YAML ; les fichiers `.md` sont exclus) |
 | Suivi d'erreurs | Sentry |
 | Hébergement / CI | Vercel (Hobby), GitHub Actions |
 
@@ -106,8 +106,12 @@ src/
 │       ├── actions.ts            écritures ('use server')
 │       └── types.ts
 ├── components/
-│   ├── ui/                       composants shadcn (ne pas modifier à la main sauf besoin)
+│   ├── ui/                       composants de base (bouton, champ, dialogue…) : Radix + .module.scss
 │   └── ...                       composants partagés de l'app
+├── styles/                       Sass partagé, chargé par son nom (`@use "mixins" as *;`)
+│   ├── _tokens.scss              variables CSS du thème (couleurs clair/sombre, espacements, typo)
+│   ├── _mixins.scss              points de rupture, anneau de focus, visually-hidden
+│   └── _reset.scss               reset CSS
 └── emails/                       modèles React Email
 compose.yaml                      PostgreSQL de développement (Docker)
 drizzle/                          migrations SQL générées (ne jamais modifier une migration déjà appliquée)
@@ -189,7 +193,14 @@ docs/                             cahier des charges, décisions
 
 ### UI
 - Textes de l'interface **en français**.
-- Composants shadcn/ui en priorité ; Tailwind pour le reste, avec les tokens du thème (pas de couleurs en dur).
+- **Styles en Sass via CSS Modules** : chaque composant a son `<component>.module.scss` à côté de son `.tsx`.
+  Styles globaux uniquement dans `app/globals.scss` et `styles/`.
+- **Toujours les tokens du thème** (`var(--color-…)`, `var(--space-…)`, `var(--radius-…)`…) : jamais de couleur
+  ni d'espacement en dur. Un token manquant s'ajoute dans `styles/_tokens.scss`.
+- **Mode sombre** : toute couleur se déclare avec `light-dark(<clair>, <sombre>)` dans `_tokens.scss`.
+  Le thème suit le système ; `data-theme="light" | "dark"` sur `<html>` force l'un ou l'autre.
+- Composants interactifs (dialogue, menu, liste déroulante, onglets…) : primitives Radix, stylées en Sass
+  (états via les attributs `data-state`, `data-disabled`…), plutôt que de recoder le comportement.
 - Accessibilité : labels sur tous les champs, `alt` sur toutes les images, navigation au clavier, contrastes AA.
 - Filtres et pagination stockés dans l'URL (nuqs), pour des vues partageables.
 - États vides, états de chargement (`loading.tsx`) et erreurs (`error.tsx`) prévus pour chaque page.
@@ -233,3 +244,5 @@ SENTRY_DSN=
 - Commits en anglais au format Conventional Commits : `type(scope): description`
   (`feat(places): add BREAD`, `fix(gallery): pagination offset`).
 - Branche `main` protégée : travailler sur des branches `feat/…`, `fix/…`.
+- **`README.md` est tenu à jour** : toute nouvelle commande, variable d'environnement ou étape d'installation
+  y est ajoutée, à sa place dans l'ordre (prérequis → première installation → quotidien).
