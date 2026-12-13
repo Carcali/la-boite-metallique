@@ -47,6 +47,8 @@ Moins de 30 utilisateurs, tous de la famille.
 Conventions : tables au pluriel en `snake_case`, clés étrangères en `<entity>_id`, horodatages en `<action>_at`,
 booléens préfixés `is_` / `has_`. Les propriétés TypeScript correspondantes sont en `camelCase`.
 
+Schéma illustré (MCD et passage aux tables) : [mcd.md](mcd.md).
+
 ### User — table `users` (gérée par Better Auth, enrichie)
 | Champ | Type | Notes |
 |---|---|---|
@@ -60,8 +62,9 @@ booléens préfixés `is_` / `has_`. Les propriétés TypeScript correspondantes
 ### Photo — table `photos`
 | Champ | Type | Notes |
 |---|---|---|
-| id | serial | |
-| title | text | obligatoire |
+| id | integer (identity) | auto-incrémenté |
+| title | text | facultatif : compte dans le score de complétion ; à défaut, `original_filename` est affiché |
+| original_filename | text | nom du fichier scanné, obligatoire (renseigné à l'import) |
 | front_key | text | clé R2 du scan recto (original), obligatoire |
 | back_key | text | clé R2 du scan verso (annotations manuscrites) |
 | width, height | integer | lues avec sharp à l'upload |
@@ -71,17 +74,18 @@ booléens préfixés `is_` / `has_`. Les propriétés TypeScript correspondantes
 | place_id | → `places` | 0 ou 1 |
 | chapter_id | → `chapters` | 0 ou 1 |
 | completion_score | integer 0–100 | calculé, voir §5 |
-| created_by | → `users` | |
+| created_by | → `users` | obligatoire |
 | created_at, updated_at | timestamp | |
 
 ### Person — table `people`
 | Champ | Type | Notes |
 |---|---|---|
-| id | serial | |
+| id | integer (identity) | auto-incrémenté |
 | first_name | text | obligatoire |
 | last_name | text | nom d'usage |
 | birth_name | text | nom de naissance |
 | nickname | text | « Tata Jeanne », « Pépé »… |
+| job | text | métier, texte libre : « institutrice », « mineur puis cafetier »… |
 | sex | enum `sex` | `female` / `male` / `unknown` (placement dans l'arbre) |
 | birth_date_start, birth_date_end, birth_date_precision | date floue | |
 | birth_place_id | → `places` | |
@@ -90,7 +94,8 @@ booléens préfixés `is_` / `has_`. Les propriétés TypeScript correspondantes
 | portrait_photo_id | → `photos` | vignette de la fiche |
 | biography | jsonb | texte riche (TipTap) |
 | notes | text | notes internes, sources, doutes |
-| status | enum `person_status` | `incomplete` / `complete` |
+| status | enum `person_status` | `incomplete` / `complete`, déduit de `completion_score` |
+| completion_score | integer 0–100 | calculé, voir §5 |
 | created_at, updated_at | timestamp | |
 
 ### Appearance — table `appearances` (association `Photo` ↔ `Person`)
@@ -104,7 +109,7 @@ booléens préfixés `is_` / `has_`. Les propriétés TypeScript correspondantes
 ### Relationship — table `relationships` (association réflexive `Person` ↔ `Person`)
 | Champ | Type | Notes |
 |---|---|---|
-| id | serial | |
+| id | integer (identity) | auto-incrémenté |
 | person_a_id | → `people` | |
 | person_b_id | → `people` | |
 | type | enum `relationship_type` | `parent_of` / `union` |
@@ -114,11 +119,13 @@ booléens préfixés `is_` / `has_`. Les propriétés TypeScript correspondantes
 - `union` : mariage ou union entre A et B (plusieurs unions possibles : remariages).
 - Frères, sœurs, grands-parents, cousins **se déduisent** : ils ne sont pas stockés.
 - Contrainte : `person_a_id <> person_b_id`, et unicité du triplet (`person_a_id`, `person_b_id`, `type`).
+- Une `union` est symétrique : elle est toujours enregistrée avec le plus petit identifiant en A
+  (`person_a_id < person_b_id`), pour qu'une même union ne puisse pas exister deux fois (A–B et B–A).
 
 ### Place — table `places`
 | Champ | Type | Notes |
 |---|---|---|
-| id | serial | |
+| id | integer (identity) | auto-incrémenté |
 | name | text | obligatoire |
 | city | text | |
 | country | text | |
@@ -129,7 +136,7 @@ booléens préfixés `is_` / `has_`. Les propriétés TypeScript correspondantes
 ### Chapter — table `chapters`
 | Champ | Type | Notes |
 |---|---|---|
-| id | serial | |
+| id | integer (identity) | auto-incrémenté |
 | title | text | obligatoire |
 | sort_order | integer | ordre dans le livre, réordonnable par glisser-déposer (`order` est un mot réservé SQL) |
 | description | text | |
@@ -144,6 +151,15 @@ Sert à préparer le chemin de fer du livre.
 - `Person` 0,n — `Relationship` — 0,n `Person`
 - `Place` 0,n — birth place / death place — 0,1 `Person`
 - `Photo` 0,n — portrait — 0,1 `Person`
+
+### Règles de suppression
+| On supprime… | Effet | Pourquoi |
+|---|---|---|
+| un lieu utilisé (photo, naissance, décès) | **refusé**, le nombre d'usages est affiché | éviter d'effacer silencieusement le lieu de centaines de photos |
+| un chapitre | ses photos repassent « sans chapitre » | un chapitre n'est qu'un regroupement |
+| un compte qui a créé des photos | **refusé** : on désactive le compte (`is_banned`) | garder l'historique de `created_by` |
+| une photo | ses apparitions sont supprimées ; une fiche dont c'était le portrait le perd | |
+| une personne | ses apparitions et ses relations sont supprimées | |
 
 ---
 
@@ -160,6 +176,8 @@ Les photos anciennes sont rarement datées précisément. Toute date est stocké
 | années 60 | 1960-01-01 | 1969-12-31 | `decade` |
 | vers 1950 | 1948-01-01 | 1952-12-31 | `circa` |
 
+- « vers » couvre ± 2 ans autour de l'année saisie (constante dans `lib/dates.ts`).
+- Les trois champs sont tous remplis ou tous vides, et `date_start ≤ date_end` (contraintes en base).
 - Le tri se fait sur `date_start`.
 - Le formulaire propose une saisie guidée (choix de la précision, puis champs adaptés).
 - Affichage en français via `formatFuzzyDate()` (`lib/dates.ts`) : « 12 juin 1958 », « juin 1958 », « années 60 », « vers 1950 ».
@@ -180,7 +198,8 @@ et stocké en base pour être triable et filtrable. Pondération initiale (à aj
 | `caption` renseignée | 20 |
 
 Les apparitions `unconfirmed` ne comptent qu'à moitié. Un score similaire existe pour les fiches `Person`
-(`first_name`, `last_name`, date de naissance, au moins une photo, portrait), qui détermine `status`.
+(`first_name`, `last_name`, date de naissance, au moins une photo, portrait), stocké dans
+`people.completion_score` et qui détermine `status`.
 
 ---
 
