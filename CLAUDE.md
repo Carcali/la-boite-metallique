@@ -202,7 +202,7 @@ docs/                             cahier des charges, décisions
 - En base, chaque trio reçoit les contraintes de `fuzzyDateChecks()` (`db/schema/fuzzy-date.ts`) :
   tout rempli ou tout vide, et `start ≤ end`.
 - Affichage via `formatFuzzyDate()` dans `lib/dates.ts`, en français
-  (« 12 juin 1958 », « juin 1958 », « années 60 », « vers 1950 »).
+  (« 12 juin 1958 », « juin 1958 », « 1967 », « années 1960 », « vers 1950 »).
 
 ### Images
 - Clés R2 : original dans `originals/<uuid>.<ext>`, dérivés dans `thumbs/<uuid>.webp` (400 px)
