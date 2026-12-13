@@ -1,0 +1,26 @@
+import Link from "next/link";
+import { Suspense } from "react";
+
+import { UserMenu } from "@/components/user-menu";
+
+import styles from "./app-layout.module.scss";
+
+// Shell of the signed-in pages. It only displays: a layout is not re-run when
+// navigating between pages, so each page checks the session itself with
+// requireUser() (CLAUDE.md, rule 2).
+export default function AppLayout({ children }: LayoutProps<"/">) {
+  return (
+    <>
+      <header className={styles.header}>
+        <Link href="/dashboard" className={styles.brand}>
+          La boite métallique
+        </Link>
+        {/* The menu reads the session, so it streams in after the shell. */}
+        <Suspense fallback={null}>
+          <UserMenu />
+        </Suspense>
+      </header>
+      <main className={styles.main}>{children}</main>
+    </>
+  );
+}

@@ -1,12 +1,6 @@
-import styles from "./page.module.scss";
+import { redirect } from "next/navigation";
 
+// The app starts on the dashboard; without a session, proxy.ts sends to /login.
 export default function HomePage() {
-  return (
-    <main className={styles.main}>
-      <h1 className={styles.title}>La boite métallique</h1>
-      <p className={styles.subtitle}>
-        Les photos de famille, bientôt cataloguées ici.
-      </p>
-    </main>
-  );
+  redirect("/dashboard");
 }

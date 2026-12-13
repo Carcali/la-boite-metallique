@@ -1,0 +1,18 @@
+// Shared by loading.tsx, error.tsx and the forbidden page.
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.message {
+  color: var(--color-muted-foreground);
+}

@@ -64,6 +64,8 @@ pnpm db:down        # arrête le conteneur (les données sont conservées)
 pnpm db:generate    # drizzle-kit generate (crée une migration SQL à partir du schéma)
 pnpm db:migrate     # drizzle-kit migrate (applique les migrations)
 pnpm db:studio      # drizzle-kit studio (explorer la base)
+pnpm auth:create-admin  # crée un compte super admin (pas d'inscription publique)
+pnpm auth:create-user   # crée un compte (--role, --email, --name, --password, --if-missing)
 ```
 
 Avant de considérer une tâche terminée : `pnpm typecheck && pnpm lint && pnpm test` doivent passer.
@@ -95,7 +97,10 @@ src/
 │       └── relationships.ts  places.ts  chapters.ts  activity-logs.ts  enums.ts
 ├── lib/
 │   ├── auth.ts                   configuration Better Auth
-│   ├── guards.ts                 requireUser(), requireRole()
+│   ├── guards.ts                 getCurrentUser(), requireUser(), requireRole()
+│   ├── roles.ts                  rôles (super_admin, editor, viewer), libellés, permissions Better Auth
+│   ├── rate-limit.ts             limiteur d'échecs en mémoire (connexion)
+│   ├── session/                  connexion / déconnexion : validation.ts, actions.ts
 │   ├── storage.ts                R2 : URLs signées, miniatures
 │   ├── dates.ts                  dates floues (formatFuzzyDate, parse…)
 │   ├── completion.ts             calcul de completion_score
@@ -114,6 +119,8 @@ src/
 │   └── _reset.scss               reset CSS
 └── emails/                       modèles React Email
 compose.yaml                      PostgreSQL de développement (Docker)
+scripts/                          scripts en ligne de commande (tsx), ex. create-user.mts
+e2e/                              tests Playwright (+ compte de test créé par global-setup.ts)
 drizzle/                          migrations SQL générées (ne jamais modifier une migration déjà appliquée)
 docs/                             cahier des charges, décisions
 ```
@@ -122,8 +129,10 @@ docs/                             cahier des charges, décisions
 
 ## Règles absolues (sécurité)
 
-1. **Toute Server Action commence par `requireUser()` ou `requireRole(...)`.** Sans exception.
+1. **Toute Server Action commence par `requireUser()` ou `requireRole(...)`.**
    Masquer un bouton dans l'UI n'est pas une protection.
+   **Seule exception : `login`** (`lib/session/actions.ts`), puisque la personne n'est pas encore connectée ;
+   elle est protégée par la validation zod et par sa limite de tentatives. Aucune autre action publique.
 2. **Toute page de `(app)` appelle `requireUser()`** (ou `requireRole` pour l'admin).
 3. **Les composants n'accèdent jamais à la base.** Toujours via `lib/<entity>/queries.ts` ou `actions.ts`.
 4. Les fichiers `db/index.ts`, `queries.ts`, `storage.ts`, `guards.ts`, `auth.ts`, `mail.ts` commencent par `import 'server-only'`.
