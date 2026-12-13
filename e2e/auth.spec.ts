@@ -39,6 +39,24 @@ test.describe("authentication", () => {
     await expect(page.getByLabel("Mot de passe")).toHaveValue("");
   });
 
+  test("the right password works after wrong ones", async ({ page }) => {
+    const wrongCredentials = page
+      .getByRole("alert")
+      .filter({ hasText: "Adresse e-mail ou mot de passe incorrect." });
+    await submitLogin(page, TEST_ACCOUNT.email, "not-the-password");
+    await expect(wrongCredentials).toBeVisible();
+    await page.getByLabel("Mot de passe").fill("still-not-the-password");
+    await page.getByRole("button", { name: "Se connecter" }).click();
+    // Wait for the second answer: the password field is emptied again.
+    await expect(page.getByLabel("Mot de passe")).toHaveValue("");
+    await expect(wrongCredentials).toBeVisible();
+
+    // The password typed again must be sent, not emptied by a late form reset.
+    await page.getByLabel("Mot de passe").fill(TEST_ACCOUNT.password);
+    await page.getByRole("button", { name: "Se connecter" }).click();
+    await expect(page).toHaveURL("/dashboard");
+  });
+
   test("signing in and out", async ({ page }) => {
     await submitLogin(page, TEST_ACCOUNT.email, TEST_ACCOUNT.password);
     await expect(page).toHaveURL("/dashboard");
