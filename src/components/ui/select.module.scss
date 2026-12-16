@@ -1,0 +1,40 @@
+.wrapper {
+  position: relative;
+  display: block;
+}
+
+.select {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-8) var(--space-2) var(--space-3);
+  font-size: var(--text-base);
+  color: var(--color-foreground);
+  appearance: none;
+  cursor: pointer;
+  background-color: var(--color-background);
+  border: 1px solid var(--color-input);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration-fast);
+
+  &:focus-visible {
+    border-color: var(--color-focus-ring);
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-destructive);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  color: var(--color-muted-foreground);
+  pointer-events: none;
+  translate: 0 -50%;
+}

@@ -91,9 +91,10 @@ src/
 │   │   └── admin/                super admin uniquement (users, activity)
 │   └── api/auth/[...all]/route.ts
 ├── db/
-│   ├── index.ts                  connexion PostgreSQL (postgres.js) + Drizzle
+│   ├── index.ts                  connexion PostgreSQL (postgres.js) + Drizzle, type Transaction
 │   ├── collation.ts              inFrenchOrder() : tri alphabétique français (accents)
 │   ├── errors.ts                 isForeignKeyViolation() : suppression refusée par la base
+│   ├── search.ts                 containsPattern() : motif ILIKE « contient », caractères spéciaux échappés
 │   └── schema/                   une entité par fichier + index.ts qui réexporte
 │       ├── auth.ts  photos.ts  people.ts  appearances.ts
 │       ├── relationships.ts  places.ts  chapters.ts  activity-logs.ts  enums.ts
@@ -102,12 +103,14 @@ src/
 │   ├── auth.ts                   configuration Better Auth
 │   ├── guards.ts                 getCurrentUser(), requireUser(), requireRole()
 │   ├── roles.ts                  rôles, libellés, EDITOR_ROLES / DELETER_ROLES, canEdit(), canDelete()
-│   ├── validation.ts             zod commun : idSchema, parseId() (segment d'URL), readText() (FormData)
+│   ├── validation.ts             zod commun : idSchema, parseId() (segment d'URL), readText() (FormData),
+│   │                             optionalText() (texte facultatif : vide → null)
 │   ├── use-action-form.ts        useActionForm() : useActionState sans réinitialisation du formulaire
+│   ├── action-state.ts           DeleteState : retour commun des actions de suppression
 │   ├── rate-limit.ts             limiteur d'échecs en mémoire (connexion)
 │   ├── session/                  connexion / déconnexion : validation.ts, actions.ts
 │   ├── storage.ts                R2 : URLs signées, miniatures
-│   ├── dates.ts                  dates floues (formatFuzzyDate, parse…)
+│   ├── dates.ts                  dates floues (formatFuzzyDate, schémas zod, lecture du formulaire guidé)
 │   ├── completion.ts             calcul de completion_score
 │   ├── mail.ts                   envoi d'e-mails
 │   └── <entity>/                 ex. places/, photos/, people/
@@ -115,11 +118,15 @@ src/
 │       ├── search-params.ts      paramètres d'URL (nuqs) : recherche, pagination, filtres
 │       ├── queries.ts            lectures (import 'server-only')
 │       ├── actions.ts            écritures ('use server')
-│       └── …                     logique pure du module si besoin (ex. places/usage.ts)
+│       └── …                     logique pure du module si besoin (ex. places/usage.ts, people/format.ts) ;
+│                                 places/options.ts (libellés des lieux proposés) et places/resolve.ts
+│                                 (lieu saisi → id, créé s'il est nouveau) servent à tout champ « lieu »
 ├── components/
-│   ├── ui/                       composants de base : button, button-link, field, input, table, pagination,
-│   │                             alert-dialog (Radix)… chacun avec son .module.scss
-│   └── ...                       composants partagés : app-nav, page-header, page-loading, empty-state…
+│   ├── ui/                       composants de base : button, button-link, form-field, field, input, select,
+│   │                             textarea, radio-group, table, pagination, alert-dialog (Radix)…
+│   │                             chacun avec son .module.scss
+│   └── ...                       composants partagés : app-nav, page-header, page-loading, empty-state,
+│                                 delete-dialog, fuzzy-date-field (date floue guidée), place-input (lieu)…
 ├── styles/                       Sass partagé, chargé par son nom (`@use "mixins" as *;`)
 │   ├── _tokens.scss              variables CSS du thème (couleurs clair/sombre, espacements, typo)
 │   ├── _mixins.scss              points de rupture, anneau de focus, visually-hidden
@@ -198,10 +205,15 @@ docs/                             cahier des charges, décisions
   de connexion (test e2e « the right password works after wrong ones »), qui reste en `useActionState`.
 - **Liste** : recherche et pagination dans l'URL (`search-params.ts` + nuqs), lues côté serveur par le loader,
   mises à jour côté client par `useQueryStates(…, { shallow: false })`. Textes triés avec `inFrenchOrder()`.
-- **Suppression** : confirmation dans `AlertDialog` ; une entité encore utilisée est refusée avec le détail des
-  usages (vérifié avant la requête, et `isForeignKeyViolation()` si la base refuse quand même).
-- Toute écriture qui touche une photo ou ses `appearances` **recalcule `completionScore`** via `lib/completion.ts`,
-  dans la même transaction.
+- **Suppression** : `<DeleteDialog>` (`components/delete-dialog.tsx`), l'action renvoie un `DeleteState`.
+  Une entité encore utilisée est refusée avec le détail des usages (vérifié avant la requête, et
+  `isForeignKeyViolation()` si la base refuse quand même). Si la suppression entraîne des données liées
+  (cascade), le dialogue le dit avant de confirmer.
+- **Champs** : `Field` pour un texte simple ; sinon `FormField` (libellé, aide, erreur, ARIA) autour d'un
+  `Input`, `Select` (natif), `Textarea`. Date floue : `FuzzyDateField` + `readFuzzyDateForm()` +
+  `optionalFuzzyDateSchema`. Lieu : `PlaceInput` + `listPlaceOptions()` + `resolvePlaceIds()` dans la transaction.
+- Toute écriture qui touche une photo, une personne ou des `appearances` **recalcule `completionScore`**
+  (et `status` pour une personne) via `lib/completion.ts`, dans la même transaction.
 
 ### Base de données
 - Le schéma Drizzle est la source unique de vérité. Types via `$inferSelect` / `$inferInsert`.

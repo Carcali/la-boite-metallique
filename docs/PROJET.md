@@ -240,6 +240,12 @@ Les routes sont en anglais ; les libellés affichés sont en français.
 
 ### Personnes — `/people`, `/people/[id]`
 - Fiche : identité, dates et lieux de naissance et de décès, biographie, portrait.
+- Liste : recherche (prénom, nom, nom de naissance, surnom) et filtre « À compléter / Complètes » dans l'URL.
+- Affichage du nom : « Prénom Nom », puis « née / né / né·e Nom de naissance » s'il diffère, et le surnom « … ».
+- Un décès entièrement antérieur à la naissance est refusé. Les dates étant floues, on compare les intervalles :
+  né « années 1920 » et mort en « 1925 » reste accepté.
+- Lieux de naissance et de décès : le champ propose les lieux connus ; un nom inconnu crée le lieu
+  à l'enregistrement (le formulaire le signale avant).
 - Affichage automatique : photos où la personne apparaît, parents, unions, enfants (déduits des relations).
 - Gestion des relations depuis la fiche.
 

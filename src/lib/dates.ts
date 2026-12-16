@@ -162,6 +162,78 @@ export function formatFuzzyDate(date: StoredFuzzyDate): string | null {
   }
 }
 
+// --- Form -------------------------------------------------------------------
+
+/** Decades offered in the guided form; earlier dates use "year" or "circa". */
+export const FORM_DECADES = Array.from(
+  { length: (2020 - 1800) / 10 + 1 },
+  (_, index) => 1800 + index * 10,
+);
+
+/** The guided form's fields, as typed (always strings; "" when unused). */
+export type FuzzyDateFormValues = {
+  precision: string;
+  day: string;
+  month: string;
+  year: string;
+  decade: string;
+};
+
+export const EMPTY_FUZZY_DATE_FORM: FuzzyDateFormValues = {
+  precision: "",
+  day: "",
+  month: "",
+  year: "",
+  decade: "",
+};
+
+/** Reads the fields of a fuzzy date named "<prefix>.precision", "<prefix>.year"… */
+export function readFuzzyDateForm(
+  formData: FormData,
+  prefix: string,
+): FuzzyDateFormValues {
+  const read = (field: keyof FuzzyDateFormValues) => {
+    const value = formData.get(`${prefix}.${field}`);
+    return typeof value === "string" ? value : "";
+  };
+  return {
+    precision: read("precision"),
+    day: read("day"),
+    month: read("month"),
+    year: read("year"),
+    decade: read("decade"),
+  };
+}
+
+/** Fills in the guided form from a stored date (empty form without a date). */
+export function toFuzzyDateFormValues(
+  date: StoredFuzzyDate,
+): FuzzyDateFormValues {
+  const input = fromFuzzyDateRange(date);
+  if (!input) return EMPTY_FUZZY_DATE_FORM;
+  const values = { ...EMPTY_FUZZY_DATE_FORM, precision: input.precision };
+  switch (input.precision) {
+    case "day":
+      return {
+        ...values,
+        day: String(input.day),
+        month: String(input.month),
+        year: String(input.year),
+      };
+    case "month":
+      return {
+        ...values,
+        month: String(input.month),
+        year: String(input.year),
+      };
+    case "year":
+    case "circa":
+      return { ...values, year: String(input.year) };
+    case "decade":
+      return { ...values, decade: String(input.decade) };
+  }
+}
+
 // --- Validation (zod) -------------------------------------------------------
 // Form fields arrive as strings: z.coerce turns them into numbers.
 

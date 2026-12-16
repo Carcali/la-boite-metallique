@@ -2,11 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import {
   daysInMonth,
+  EMPTY_FUZZY_DATE_FORM,
+  FORM_DECADES,
   formatFuzzyDate,
   fromFuzzyDateRange,
   fuzzyDateSchema,
   optionalFuzzyDateSchema,
+  readFuzzyDateForm,
+  toFuzzyDateFormValues,
   toFuzzyDateRange,
+  type DatePrecision,
+  type FuzzyDateFormValues,
   type FuzzyDateInput,
 } from "./dates";
 
@@ -164,5 +170,68 @@ describe("optionalFuzzyDateSchema", () => {
     expect(
       optionalFuzzyDateSchema.parse({ precision: "circa", year: "1950" }),
     ).toEqual({ start: "1948-01-01", end: "1952-12-31", precision: "circa" });
+  });
+});
+
+describe("FORM_DECADES", () => {
+  it("goes from the 1800s to the 2020s", () => {
+    expect(FORM_DECADES[0]).toBe(1800);
+    expect(FORM_DECADES.at(-1)).toBe(2020);
+    expect(FORM_DECADES).toHaveLength(23);
+  });
+});
+
+describe("readFuzzyDateForm", () => {
+  it("reads the fields named after the prefix", () => {
+    const formData = new FormData();
+    formData.set("birthDate.precision", "month");
+    formData.set("birthDate.month", "6");
+    formData.set("birthDate.year", "1958");
+    formData.set("deathDate.year", "2001");
+    expect(readFuzzyDateForm(formData, "birthDate")).toEqual({
+      precision: "month",
+      day: "",
+      month: "6",
+      year: "1958",
+      decade: "",
+    });
+  });
+
+  it("gives an empty form when nothing was sent", () => {
+    expect(readFuzzyDateForm(new FormData(), "deathDate")).toEqual(
+      EMPTY_FUZZY_DATE_FORM,
+    );
+  });
+
+  it("is accepted by optionalFuzzyDateSchema", () => {
+    const formData = new FormData();
+    formData.set("d.precision", "decade");
+    formData.set("d.decade", "1930");
+    expect(
+      optionalFuzzyDateSchema.parse(readFuzzyDateForm(formData, "d")),
+    ).toEqual({ start: "1930-01-01", end: "1939-12-31", precision: "decade" });
+  });
+});
+
+describe("toFuzzyDateFormValues", () => {
+  it.each<[string, DatePrecision, Partial<FuzzyDateFormValues>]>([
+    ["1958-06-12", "day", { day: "12", month: "6", year: "1958" }],
+    ["1958-06-01", "month", { month: "6", year: "1958" }],
+    ["1958-01-01", "year", { year: "1958" }],
+    ["1960-01-01", "decade", { decade: "1960" }],
+    ["1948-01-01", "circa", { year: "1950" }],
+  ])("fills in the form for %s (%s)", (start, precision, fields) => {
+    expect(
+      toFuzzyDateFormValues({
+        start,
+        precision,
+      }),
+    ).toEqual({ ...EMPTY_FUZZY_DATE_FORM, precision, ...fields });
+  });
+
+  it("gives an empty form without a date", () => {
+    expect(toFuzzyDateFormValues({ start: null, precision: null })).toEqual(
+      EMPTY_FUZZY_DATE_FORM,
+    );
   });
 });

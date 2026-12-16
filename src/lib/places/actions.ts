@@ -8,6 +8,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { isForeignKeyViolation } from "@/db/errors";
 import { places } from "@/db/schema/places";
+import type { DeleteState } from "@/lib/action-state";
 import { requireRole } from "@/lib/guards";
 import { DELETER_ROLES, EDITOR_ROLES } from "@/lib/roles";
 import { idSchema } from "@/lib/validation";
@@ -69,16 +70,16 @@ export async function updatePlace(
 
   revalidatePath("/places");
   revalidatePath(`/places/${placeId}`);
+  // People pages show the place's name.
+  revalidatePath("/people", "layout");
   redirect(`/places/${placeId}`);
 }
-
-export type DeletePlaceState = { error?: string };
 
 /**
  * Bound to the place's id in its page: deletePlace.bind(null, id).
  * Used with useActionState, which also passes the previous state: not needed here.
  */
-export async function deletePlace(id: number): Promise<DeletePlaceState> {
+export async function deletePlace(id: number): Promise<DeleteState> {
   await requireRole(...DELETER_ROLES);
 
   const placeId = idSchema.parse(id);
