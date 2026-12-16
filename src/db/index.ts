@@ -25,3 +25,6 @@ if (process.env.NODE_ENV !== "production") {
 // casing: TypeScript properties in camelCase (dateStart) map to snake_case
 // columns (date_start) without repeating each column name.
 export const db = drizzle(sqlClient, { schema, casing: "snake_case" });
+
+/** The `tx` of db.transaction(async (tx) => …), to pass to helper functions. */
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];

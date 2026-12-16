@@ -7,19 +7,16 @@ import { inFrenchOrder } from "@/db/collation";
 import { people } from "@/db/schema/people";
 import { photos } from "@/db/schema/photos";
 import { places, type Place } from "@/db/schema/places";
+import { containsPattern } from "@/db/search";
 
+import { buildPlaceOptions, type PlaceOption } from "./options";
 import type { PlaceUsage } from "./usage";
 
 export const PLACES_PAGE_SIZE = 25;
 
-/** Escapes the LIKE wildcards (% and _) so they are searched as typed. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, "\\$&");
-}
-
 export async function listPlaces({ q, page }: { q: string; page: number }) {
   const search = q.trim();
-  const pattern = `%${escapeLike(search)}%`;
+  const pattern = containsPattern(search);
   // ilike: case-insensitive LIKE ("lyon" finds "Lyon").
   const where = search
     ? or(
@@ -48,6 +45,15 @@ export async function listPlaces({ q, page }: { q: string; page: number }) {
     page: currentPage,
     pageCount: Math.max(1, Math.ceil(total / PLACES_PAGE_SIZE)),
   };
+}
+
+/** Every place, as suggestions for a place field, in French order. */
+export async function listPlaceOptions(): Promise<PlaceOption[]> {
+  const rows = await db
+    .select({ id: places.id, name: places.name, city: places.city })
+    .from(places)
+    .orderBy(inFrenchOrder(places.name), asc(places.id));
+  return buildPlaceOptions(rows);
 }
 
 export async function getPlace(id: number): Promise<Place | null> {

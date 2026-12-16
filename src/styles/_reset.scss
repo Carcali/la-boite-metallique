@@ -27,6 +27,18 @@ select {
   color: inherit;
 }
 
+// A fieldset only groups fields; a component draws a frame if it wants one.
+// min-width: 0 lets it shrink like any block (browsers default to min-content).
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
 p,
 h1,
 h2,

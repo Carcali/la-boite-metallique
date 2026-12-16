@@ -74,6 +74,19 @@ export function computePersonCompletion(person: PersonCompletionInput): number {
   );
 }
 
+/** What a person's record still lacks, in French, in the weights' order. */
+export function listMissingPersonCriteria(
+  person: PersonCompletionInput,
+): string[] {
+  return [
+    !isFilled(person.firstName) && "prénom",
+    !isFilled(person.lastName) && "nom",
+    !isFilled(person.birthDateStart) && "date de naissance",
+    person.appearanceCount === 0 && "au moins une photo",
+    !isFilled(person.portraitPhotoId) && "portrait",
+  ].filter((criterion): criterion is string => typeof criterion === "string");
+}
+
 export function getPersonStatus(score: number): PersonStatus {
   return score >= PERSON_COMPLETE_SCORE ? "complete" : "incomplete";
 }

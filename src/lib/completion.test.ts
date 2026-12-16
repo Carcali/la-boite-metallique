@@ -4,6 +4,7 @@ import {
   computePersonCompletion,
   computePhotoCompletion,
   getPersonStatus,
+  listMissingPersonCriteria,
   PERSON_COMPLETION_WEIGHTS,
   PHOTO_COMPLETION_WEIGHTS,
   type PersonCompletionInput,
@@ -94,5 +95,31 @@ describe("getPersonStatus", () => {
     expect(getPersonStatus(100)).toBe("complete");
     expect(getPersonStatus(80)).toBe("incomplete");
     expect(getPersonStatus(0)).toBe("incomplete");
+  });
+});
+
+describe("listMissingPersonCriteria", () => {
+  it("lists every missing criterion, in French", () => {
+    expect(
+      listMissingPersonCriteria({
+        firstName: "Jeanne",
+        lastName: " ",
+        birthDateStart: null,
+        portraitPhotoId: null,
+        appearanceCount: 0,
+      }),
+    ).toEqual(["nom", "date de naissance", "au moins une photo", "portrait"]);
+  });
+
+  it("is empty for a complete person", () => {
+    expect(
+      listMissingPersonCriteria({
+        firstName: "Jeanne",
+        lastName: "Martin",
+        birthDateStart: "1932-03-04",
+        portraitPhotoId: 12,
+        appearanceCount: 1,
+      }),
+    ).toEqual([]);
   });
 });

@@ -15,6 +15,15 @@ export function parseId(value: string): number | null {
   return result.success ? result.data : null;
 }
 
+/** Optional text field: trimmed, and an empty field becomes null. */
+export function optionalText(label: string, maxLength: number) {
+  return z
+    .string()
+    .trim()
+    .max(maxLength, `${label} : ${maxLength} caractères maximum.`)
+    .transform((value) => (value === "" ? null : value));
+}
+
 /** Reads a form field as a string ("" when it is missing). */
 export function readText(formData: FormData, name: string): string {
   const value = formData.get(name);

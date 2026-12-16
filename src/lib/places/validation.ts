@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { Place } from "@/db/schema/places";
-import { readText } from "@/lib/validation";
+import { optionalText, readText } from "@/lib/validation";
 
 /** The form's fields, as typed (always strings). */
 export type PlaceFormValues = {
@@ -20,17 +20,8 @@ export type PlaceFormState = {
   values?: PlaceFormValues;
 };
 
-const NAME_MAX_LENGTH = 200;
+export const PLACE_NAME_MAX_LENGTH = 200;
 const TEXT_MAX_LENGTH = 100;
-
-/** Optional text: trimmed, and an empty field becomes null. */
-function optionalText(label: string) {
-  return z
-    .string()
-    .trim()
-    .max(TEXT_MAX_LENGTH, `${label} : ${TEXT_MAX_LENGTH} caractères maximum.`)
-    .transform((value) => (value === "" ? null : value));
-}
 
 /** Optional decimal number, typed with a comma or a dot ("45,76" or "45.76"). */
 function optionalCoordinate(min: number, max: number, message: string) {
@@ -54,9 +45,12 @@ export const placeSchema = z
       .string()
       .trim()
       .min(1, "Saisissez le nom du lieu.")
-      .max(NAME_MAX_LENGTH, `Le nom : ${NAME_MAX_LENGTH} caractères maximum.`),
-    city: optionalText("La ville"),
-    country: optionalText("Le pays"),
+      .max(
+        PLACE_NAME_MAX_LENGTH,
+        `Le nom : ${PLACE_NAME_MAX_LENGTH} caractères maximum.`,
+      ),
+    city: optionalText("La ville", TEXT_MAX_LENGTH),
+    country: optionalText("Le pays", TEXT_MAX_LENGTH),
     latitude: optionalCoordinate(
       -90,
       90,

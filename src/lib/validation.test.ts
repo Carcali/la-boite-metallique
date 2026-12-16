@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { idSchema, parseId, readText } from "./validation";
+import { idSchema, optionalText, parseId, readText } from "./validation";
 
 describe("parseId", () => {
   it("reads a valid id", () => {
@@ -31,5 +31,26 @@ describe("readText", () => {
     expect(readText(formData, "name")).toBe("Lyon");
     expect(readText(formData, "file")).toBe("");
     expect(readText(formData, "missing")).toBe("");
+  });
+});
+
+describe("optionalText", () => {
+  const schema = optionalText("La ville", 5);
+
+  it("trims the text", () => {
+    expect(schema.parse("  Lyon ")).toBe("Lyon");
+  });
+
+  it("turns an empty or blank text into null", () => {
+    expect(schema.parse("")).toBeNull();
+    expect(schema.parse("   ")).toBeNull();
+  });
+
+  it("refuses a text that is too long, with the field's name", () => {
+    const result = schema.safeParse("Villeurbanne");
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].message).toBe(
+      "La ville : 5 caractères maximum.",
+    );
   });
 });
