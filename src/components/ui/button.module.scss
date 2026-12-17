@@ -68,3 +68,9 @@
     background-color: var(--color-muted);
   }
 }
+
+// Sizes: md is the base rule (.button).
+.sm {
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
+}

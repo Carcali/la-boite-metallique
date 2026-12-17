@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import styles from "./field.module.scss";
 
@@ -10,7 +10,8 @@ export type FieldControlProps = {
 };
 
 type FormFieldProps = {
-  id: string;
+  /** Omitted: a unique id is generated (see below). */
+  id?: string;
   label: string;
   /** Help text under the control. */
   hint?: ReactNode;
@@ -19,16 +20,21 @@ type FormFieldProps = {
   children: (control: FieldControlProps) => ReactNode;
 };
 
-// Label, control, hint and error message, linked for screen readers. The
-// control is given by the caller:
-// <FormField id="notes" label="Notes">{(control) => <Textarea {...control} />}</FormField>
+// Label, control, hint and error message, linked for screen readers. Ids are
+// generated with useId() rather than taken from the field's name: Next.js keeps
+// recently visited pages in the document (hidden), so two forms with a
+// "firstName" field can be there at once, and a duplicate id would tie a
+// label to the other page's field. The control is given by the caller:
+// <FormField label="Notes">{(control) => <Textarea {...control} />}</FormField>
 export function FormField({
-  id,
+  id: givenId,
   label,
   hint,
   errors,
   children,
 }: FormFieldProps) {
+  const generatedId = useId();
+  const id = givenId ?? generatedId;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const error = errors?.[0];

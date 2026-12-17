@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -35,7 +35,9 @@ export function FuzzyDateField({
   errors,
 }: FuzzyDateFieldProps) {
   const [precision, setPrecision] = useState(defaultValue.precision);
-  const id = (field: string) => `${name}-${field}`;
+  // Generated, not taken from the name: see FormField.
+  const baseId = useId();
+  const id = (field: string) => `${baseId}-${field}`;
   const errorId = id("error");
   const error = errors?.[0];
   const invalid = error ? { "aria-invalid": true as const } : {};

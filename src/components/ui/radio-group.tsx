@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import styles from "./radio-group.module.scss";
 
 type RadioGroupProps = {
@@ -7,6 +9,8 @@ type RadioGroupProps = {
   defaultValue?: string;
   /** Error messages from validation; the first one is shown. */
   errors?: string[];
+  /** Called when another option is chosen (to show other fields…). */
+  onValueChange?: (value: string) => void;
 };
 
 // Native radio buttons in a fieldset: the legend names the group for screen
@@ -17,8 +21,10 @@ export function RadioGroup({
   options,
   defaultValue,
   errors,
+  onValueChange,
 }: RadioGroupProps) {
-  const errorId = `${name}-error`;
+  // Unique even when another page with the same form is kept in the document.
+  const errorId = useId();
   const error = errors?.[0];
 
   return (
@@ -35,6 +41,10 @@ export function RadioGroup({
               name={name}
               value={option.value}
               defaultChecked={option.value === defaultValue}
+              // Only when asked: keeps the group usable in a Server Component.
+              onChange={
+                onValueChange && ((event) => onValueChange(event.target.value))
+              }
               className={styles.radio}
             />
             {option.label}

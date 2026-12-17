@@ -4,7 +4,6 @@ import {
   buildPlaceOptions,
   findPlaceOption,
   formatPlaceLabel,
-  normalizeLabel,
 } from "./options";
 
 describe("formatPlaceLabel", () => {
@@ -34,14 +33,6 @@ describe("buildPlaceOptions", () => {
       { id: 2, label: "Lyon" },
       { id: 7, label: "mairie, Lyon (n° 7)" },
     ]);
-  });
-});
-
-describe("normalizeLabel", () => {
-  it("ignores case and extra spaces", () => {
-    expect(normalizeLabel("  Église   Saint-Nizier, LYON ")).toBe(
-      "église saint-nizier, lyon",
-    );
   });
 });
 

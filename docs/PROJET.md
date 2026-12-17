@@ -121,6 +121,11 @@ Schéma illustré (MCD et passage aux tables) : [mcd.md](mcd.md).
 - Contrainte : `person_a_id <> person_b_id`, et unicité du triplet (`person_a_id`, `person_b_id`, `type`).
 - Une `union` est symétrique : elle est toujours enregistrée avec le plus petit identifiant en A
   (`person_a_id < person_b_id`), pour qu'une même union ne puisse pas exister deux fois (A–B et B–A).
+- La date floue d'une union est **la date de l'union** (mariage…). La séparation n'est pas gérée pour l'instant :
+  elle demandera un second trio de colonnes (migration).
+- Règles vérifiées à l'enregistrement d'un lien : pas de doublon ; pas de boucle (personne n'est son propre ancêtre) ;
+  pas d'union entre un parent et son enfant ; **2 parents au plus** (l'adoption sera un type de lien à part) ;
+  un parent ne peut pas être né entièrement après l'enfant (comparaison des intervalles, comme pour le décès).
 
 ### Place — table `places`
 | Champ | Type | Notes |
@@ -247,7 +252,12 @@ Les routes sont en anglais ; les libellés affichés sont en français.
 - Lieux de naissance et de décès : le champ propose les lieux connus ; un nom inconnu crée le lieu
   à l'enregistrement (le formulaire le signale avant).
 - Affichage automatique : photos où la personne apparaît, parents, unions, enfants (déduits des relations).
-- Gestion des relations depuis la fiche.
+- Gestion des relations depuis la fiche (section « Famille ») : parents, unions, enfants ; les frères et sœurs
+  sont déduits des parents communs (avec un seul parent commun, la fiche nomme ce parent plutôt que d'affirmer
+  « demi-frère »). Le parent, l'enfant ou le conjoint se choisit parmi les fiches existantes, ou se crée sur place
+  (prénom, nom, sexe), à compléter ensuite.
+- **Retirer un lien** est permis aux éditeurs (c'est une correction de saisie : les deux fiches restent) ;
+  la suppression d'une fiche reste réservée au super admin.
 
 ### Lieux, Chapitres — `/places`, `/chapters`
 - BREAD simple. Chapitres réordonnables par glisser-déposer (`sort_order`).
