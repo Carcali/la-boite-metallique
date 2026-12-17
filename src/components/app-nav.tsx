@@ -8,6 +8,7 @@ import styles from "./app-nav.module.scss";
 const LINKS = [
   { href: "/dashboard", label: "Tableau de bord" },
   { href: "/people", label: "Personnes" },
+  { href: "/tree", label: "Arbre" },
   { href: "/places", label: "Lieux" },
 ] as const;
 

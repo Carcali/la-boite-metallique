@@ -122,7 +122,8 @@ src/
 │       └── …                     logique pure du module si besoin (ex. places/usage.ts, people/format.ts,
 │                                 relationships/rules.ts et family.ts) ; places/options.ts + places/resolve.ts
 │                                 (lieu saisi → id, créé s'il est nouveau) servent à tout champ « lieu »,
-│                                 people/options.ts à tout champ « personne »
+│                                 people/options.ts à tout champ « personne » ;
+│                                 tree/chart-data.ts : données de family-chart, personne par défaut, cartes
 ├── components/
 │   ├── ui/                       composants de base : button, button-link, form-field, field, input, select,
 │   │                             textarea, radio-group, table, pagination, alert-dialog (Radix)…
@@ -267,6 +268,10 @@ docs/                             cahier des charges, décisions
   Le thème suit le système ; `data-theme="light" | "dark"` sur `<html>` force l'un ou l'autre.
 - Composants interactifs (dialogue, menu, liste déroulante, onglets…) : primitives Radix, stylées en Sass
   (états via les attributs `data-state`, `data-disabled`…), plutôt que de recoder le comportement.
+- Classes d'une bibliothèque (ex. family-chart) dans un CSS Module : `:global(.classe)` sur chaque sélecteur.
+  Turbopack refuse la forme bloc `:global { … }` (« Ambiguous CSS module class »).
+- Une bibliothèque qui écrit du HTML (`innerHTML`, ex. les cartes de family-chart) ne reçoit que du texte
+  échappé (`escapeHtml()` dans `lib/tree/chart-data.ts`).
 - Accessibilité : labels sur tous les champs, `alt` sur toutes les images, navigation au clavier, contrastes AA.
 - Filtres et pagination stockés dans l'URL (nuqs), pour des vues partageables.
 - États vides, états de chargement (`loading.tsx`) et erreurs (`error.tsx`) prévus pour chaque page.

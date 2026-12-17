@@ -23,6 +23,7 @@
   "dependencies": {
     "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
+    "family-chart": "0.9.0",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
     "nuqs": "^2.10.3",
