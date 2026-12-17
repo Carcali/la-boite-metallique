@@ -29,6 +29,12 @@
   --color-overlay: light-dark(oklch(0 0 0 / 40%), oklch(0 0 0 / 60%));
   --color-focus-ring: light-dark(oklch(0.55 0 0), oklch(0.75 0 0));
 
+  // Family tree cards (by sex) and the lines between them
+  --color-tree-female: light-dark(oklch(0.93 0.035 10), oklch(0.33 0.05 10));
+  --color-tree-male: light-dark(oklch(0.93 0.03 235), oklch(0.33 0.05 235));
+  --color-tree-unknown: light-dark(oklch(0.94 0 0), oklch(0.3 0 0));
+  --color-tree-link: light-dark(oklch(0.7 0 0), oklch(0.5 0 0));
+
   // Typography (--font-sans and --font-mono are set by next/font in layout.tsx)
   --font-body: var(--font-sans), system-ui, sans-serif;
   --font-code: var(--font-mono), ui-monospace, monospace;

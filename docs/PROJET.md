@@ -265,7 +265,14 @@ Les routes sont en anglais ; les libellés affichés sont en français.
 
 ### Arbre généalogique — `/tree`
 - Affichage interactif (family-chart) construit à partir de `people` et `relationships`.
-- Clic sur une personne → sa fiche.
+  Seules les personnes qui ont au moins un lien familial y figurent.
+- L'arbre est centré sur une personne, nommée dans l'URL (`/tree?person=12`) pour pouvoir partager la vue.
+  Par défaut : la personne qui a le plus de descendants (le haut de la famille), à égalité la plus âgée.
+- Clic sur une personne → l'arbre se recentre sur elle (le bouton « Précédent » du navigateur revient en arrière).
+  Le bouton « Voir la fiche » ouvre la fiche de la personne centrée.
+- Champ « Centrer sur… » pour retrouver une personne par son nom.
+- Depuis une fiche qui a des liens familiaux : bouton « Voir dans l'arbre ».
+- Cartes colorées selon le sexe, avec le nom et les années de vie ; zoom et déplacement à la souris ou au doigt.
 
 ### Dashboard — `/dashboard`
 - KPIs : nombre de photos, de personnes, de lieux, taux de complétion global.

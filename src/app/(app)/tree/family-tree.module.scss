@@ -1,0 +1,146 @@
+@use "mixins" as *;
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+// --- Toolbar ------------------------------------------------------------------
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.current {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: flex-start;
+}
+
+.currentLabel {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+.currentName {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.currentDates {
+  font-weight: var(--weight-normal);
+  color: var(--color-muted-foreground);
+}
+
+.search {
+  display: flex;
+  flex: 1 1 20rem;
+  gap: var(--space-2);
+  align-items: flex-start;
+  max-width: 32rem;
+
+  > :first-child {
+    flex: 1;
+  }
+}
+
+// Aligned with the input, under its label.
+.searchButton {
+  margin-top: calc(var(--text-sm) * var(--leading-normal) + var(--space-2));
+}
+
+.help {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+// --- Chart ----------------------------------------------------------------------
+// family-chart's styles read the variables below; its classes (.card,
+// .card-inner, .link…) are not ours, hence :global.
+
+.chart {
+  --female-color: var(--color-tree-female);
+  --male-color: var(--color-tree-male);
+  --genderless-color: var(--color-tree-unknown);
+  --background-color: var(--color-surface);
+  --text-color: var(--color-foreground);
+
+  position: relative;
+  height: min(70vh, 48rem);
+  min-height: 24rem;
+  overflow: hidden;
+  font-family: var(--font-body);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  // Function form :global(…) on each selector: Turbopack refuses the block
+  // form (":global { … }", "ambiguous CSS module class").
+
+  // Links between cards (the library sets a white stroke attribute).
+  :global(.link) {
+    stroke: var(--color-tree-link);
+  }
+
+  :global(div.card-inner) {
+    box-shadow: var(--shadow-sm);
+  }
+
+  :global(div.card-main .card-inner) {
+    outline: 3px solid var(--color-foreground);
+    box-shadow: var(--shadow-md);
+  }
+
+  :global(div.card:hover .card-inner) {
+    box-shadow: var(--shadow-md);
+  }
+
+  // The fit-to-screen icon is drawn white: hidden, the toolbar is enough.
+  :global(.fit_screen_icon) {
+    display: none;
+  }
+
+  // The library's navigation box (person search): not used.
+  :global(.f3-nav-cont) {
+    display: none;
+  }
+}
+
+// Card content (written by renderCardInner() in lib/tree/chart-data.ts).
+.chart :global(.tree-card) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+  width: 10rem;
+  min-height: 4.5rem;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--color-foreground);
+  text-align: center;
+  cursor: pointer;
+  border: 0;
+  border-radius: var(--radius-md);
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.chart :global(.tree-card-name) {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.chart :global(.tree-card-dates) {
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+}

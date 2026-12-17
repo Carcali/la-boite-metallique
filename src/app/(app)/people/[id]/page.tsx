@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Network, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,6 +19,7 @@ import { getPerson, getPersonLinks } from "@/lib/people/queries";
 import { getFamily } from "@/lib/relationships/queries";
 import { SEX_LABELS } from "@/lib/people/validation";
 import { canDelete, canEdit } from "@/lib/roles";
+import { serializeTreeSearchParams } from "@/lib/tree/search-params";
 import { parseId } from "@/lib/validation";
 
 import { DeletePersonButton } from "./delete-button";
@@ -74,6 +75,16 @@ export default async function PersonPage({
         back={{ href: "/people", label: "Toutes les personnes" }}
         actions={
           <>
+            {/* Only someone with a family link is in the tree. */}
+            {links.relationships > 0 && (
+              <ButtonLink
+                href={serializeTreeSearchParams("/tree", { person: person.id })}
+                variant="secondary"
+              >
+                <Network aria-hidden size={16} />
+                Voir dans l’arbre
+              </ButtonLink>
+            )}
             {canEdit(user.role) && (
               <ButtonLink
                 href={`/people/${person.id}/edit`}
