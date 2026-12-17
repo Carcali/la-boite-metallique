@@ -49,21 +49,23 @@ const JOB_MAX_LENGTH = 200;
 const PLACE_FIELD_MAX_LENGTH = 300;
 const NOTES_MAX_LENGTH = 5000;
 
+// Shared with the quick creation of a person in the family links form.
+export const firstNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Saisissez le prénom.")
+  .max(NAME_MAX_LENGTH, `Le prénom : ${NAME_MAX_LENGTH} caractères maximum.`);
+export const lastNameSchema = optionalText("Le nom", NAME_MAX_LENGTH);
+export const sexSchema = z.enum(SEXES, { error: "Choisissez une option." });
+
 export const personSchema = z
   .object({
-    firstName: z
-      .string()
-      .trim()
-      .min(1, "Saisissez le prénom.")
-      .max(
-        NAME_MAX_LENGTH,
-        `Le prénom : ${NAME_MAX_LENGTH} caractères maximum.`,
-      ),
-    lastName: optionalText("Le nom", NAME_MAX_LENGTH),
+    firstName: firstNameSchema,
+    lastName: lastNameSchema,
     birthName: optionalText("Le nom de naissance", NAME_MAX_LENGTH),
     nickname: optionalText("Le surnom", NAME_MAX_LENGTH),
     job: optionalText("Le métier", JOB_MAX_LENGTH),
-    sex: z.enum(SEXES, { error: "Choisissez une option." }),
+    sex: sexSchema,
     birthDate: optionalFuzzyDateSchema,
     birthPlace: optionalText("Le lieu de naissance", PLACE_FIELD_MAX_LENGTH),
     deathDate: optionalFuzzyDateSchema,

@@ -107,6 +107,7 @@ src/
 │   │                             optionalText() (texte facultatif : vide → null)
 │   ├── use-action-form.ts        useActionForm() : useActionState sans réinitialisation du formulaire
 │   ├── action-state.ts           DeleteState : retour commun des actions de suppression
+│   ├── labels.ts                 libellés proposés dans un champ (lieu, personne) : uniques, retrouvés à la saisie
 │   ├── rate-limit.ts             limiteur d'échecs en mémoire (connexion)
 │   ├── session/                  connexion / déconnexion : validation.ts, actions.ts
 │   ├── storage.ts                R2 : URLs signées, miniatures
@@ -118,15 +119,17 @@ src/
 │       ├── search-params.ts      paramètres d'URL (nuqs) : recherche, pagination, filtres
 │       ├── queries.ts            lectures (import 'server-only')
 │       ├── actions.ts            écritures ('use server')
-│       └── …                     logique pure du module si besoin (ex. places/usage.ts, people/format.ts) ;
-│                                 places/options.ts (libellés des lieux proposés) et places/resolve.ts
-│                                 (lieu saisi → id, créé s'il est nouveau) servent à tout champ « lieu »
+│       └── …                     logique pure du module si besoin (ex. places/usage.ts, people/format.ts,
+│                                 relationships/rules.ts et family.ts) ; places/options.ts + places/resolve.ts
+│                                 (lieu saisi → id, créé s'il est nouveau) servent à tout champ « lieu »,
+│                                 people/options.ts à tout champ « personne »
 ├── components/
 │   ├── ui/                       composants de base : button, button-link, form-field, field, input, select,
 │   │                             textarea, radio-group, table, pagination, alert-dialog (Radix)…
 │   │                             chacun avec son .module.scss
 │   └── ...                       composants partagés : app-nav, page-header, page-loading, empty-state,
-│                                 delete-dialog, fuzzy-date-field (date floue guidée), place-input (lieu)…
+│                                 delete-dialog, fuzzy-date-field (date floue guidée), suggestion-input
+│                                 (texte + suggestions), place-input (lieu)…
 ├── styles/                       Sass partagé, chargé par son nom (`@use "mixins" as *;`)
 │   ├── _tokens.scss              variables CSS du thème (couleurs clair/sombre, espacements, typo)
 │   ├── _mixins.scss              points de rupture, anneau de focus, visually-hidden
@@ -134,7 +137,8 @@ src/
 └── emails/                       modèles React Email
 compose.yaml                      PostgreSQL de développement (Docker)
 scripts/                          scripts en ligne de commande (tsx), ex. create-user.mts
-e2e/                              tests Playwright (+ comptes de test lecteur et super admin, créés par global-setup.ts)
+e2e/                              tests Playwright (+ comptes de test lecteur et super admin, créés par global-setup.ts ;
+                                  locators.ts : visibleText())
 drizzle/                          migrations SQL générées (ne jamais modifier une migration déjà appliquée)
 docs/                             cahier des charges, décisions
 ```
@@ -196,6 +200,7 @@ docs/                             cahier des charges, décisions
 - **Droits** : lecture pour tous (`requireUser()`), ajout et modification avec `requireRole(...EDITOR_ROLES)`,
   suppression avec `requireRole(...DELETER_ROLES)`, dans la page **et** dans l'action.
   Les boutons sont masqués avec `canEdit(user.role)` / `canDelete(user.role)`.
+  Exception décidée : **retirer un lien familial** demande `EDITOR_ROLES` (correction de saisie, les fiches restent).
 - **Identifiants** : dans une page, `parseId((await params).id)` puis `notFound()` si invalide ou absent ;
   dans une action, l'id lié par `.bind()` passe par le navigateur : le revérifier avec `idSchema.parse(id)`.
 - `generateMetadata` qui lit la base appelle aussi `requireUser()`.
@@ -212,6 +217,15 @@ docs/                             cahier des charges, décisions
 - **Champs** : `Field` pour un texte simple ; sinon `FormField` (libellé, aide, erreur, ARIA) autour d'un
   `Input`, `Select` (natif), `Textarea`. Date floue : `FuzzyDateField` + `readFuzzyDateForm()` +
   `optionalFuzzyDateSchema`. Lieu : `PlaceInput` + `listPlaceOptions()` + `resolvePlaceIds()` dans la transaction.
+  Personne : `SuggestionInput` + `listPersonOptions()` + `findPersonOption()`.
+- **Identifiants HTML** : jamais dérivés du `name` d'un champ, mais générés par `useId()` (déjà fait dans
+  `FormField`, `FuzzyDateField`, `SuggestionInput`, `RadioGroup`). Avec `cacheComponents`, Next.js garde les pages
+  récemment visitées dans le DOM (masquées) : deux formulaires « firstName » peuvent coexister, et un `id` en double
+  rattache un libellé au champ de l'autre page (nom accessible « Prénom Prénom », constaté).
+- **Tests e2e** : même raison, `getByText()` / `getByLabel()` voient aussi les pages masquées. Champs :
+  `getByRole("textbox", { name })` ; textes : `visibleText(page, …)` (`e2e/locators.ts`).
+- **Règle refusée dans une transaction** : lever une erreur (ex. `RuleViolation` dans `lib/relationships/actions.ts`)
+  plutôt que `return`, pour annuler aussi ce qui a déjà été écrit (une fiche créée avec le lien).
 - Toute écriture qui touche une photo, une personne ou des `appearances` **recalcule `completionScore`**
   (et `status` pour une personne) via `lib/completion.ts`, dans la même transaction.
 

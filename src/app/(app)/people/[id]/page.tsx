@@ -16,11 +16,13 @@ import {
   formatPersonName,
 } from "@/lib/people/format";
 import { getPerson, getPersonLinks } from "@/lib/people/queries";
+import { getFamily } from "@/lib/relationships/queries";
 import { SEX_LABELS } from "@/lib/people/validation";
 import { canDelete, canEdit } from "@/lib/roles";
 import { parseId } from "@/lib/validation";
 
 import { DeletePersonButton } from "./delete-button";
+import { FamilySection } from "./family-section";
 import styles from "./person.module.scss";
 
 export async function generateMetadata({
@@ -40,9 +42,10 @@ export default async function PersonPage({
   const user = await requireUser();
   const id = parseId((await params).id);
   if (!id) notFound();
-  const [person, links] = await Promise.all([
+  const [person, links, family] = await Promise.all([
     getPerson(id),
     getPersonLinks(id),
+    getFamily(id),
   ]);
   if (!person) notFound();
 
@@ -139,6 +142,13 @@ export default async function PersonPage({
           </dd>
         </div>
       </dl>
+
+      <FamilySection
+        personId={person.id}
+        personName={name}
+        family={family}
+        canEdit={canEdit(user.role)}
+      />
     </>
   );
 }

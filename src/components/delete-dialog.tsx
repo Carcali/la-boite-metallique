@@ -26,6 +26,12 @@ type DeleteDialogProps = {
   description: ReactNode;
   /** Why deleting is not allowed (the entity is still used), otherwise null. */
   blockedReason?: string | null;
+  /** Text of the button that opens the dialog and confirms ("Retirer"). */
+  actionLabel?: string;
+  /** Read by screen readers when the button alone is ambiguous in a list. */
+  triggerAccessibleLabel?: string;
+  /** Smaller button, inside a list. */
+  isCompact?: boolean;
 };
 
 // "Supprimer" button and its confirmation dialog, shared by every BREAD. When
@@ -36,6 +42,9 @@ export function DeleteDialog({
   title,
   description,
   blockedReason,
+  actionLabel = "Supprimer",
+  triggerAccessibleLabel,
+  isCompact = false,
 }: DeleteDialogProps) {
   const [state, formAction, isPending] = useActionState(action, {});
   const error = state.error ?? blockedReason;
@@ -43,9 +52,13 @@ export function DeleteDialog({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="secondary">
-          <Trash2 aria-hidden size={16} />
-          Supprimer
+        <Button
+          variant={isCompact ? "ghost" : "secondary"}
+          size={isCompact ? "sm" : "md"}
+          aria-label={triggerAccessibleLabel}
+        >
+          <Trash2 aria-hidden size={isCompact ? 14 : 16} />
+          {actionLabel}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -66,7 +79,7 @@ export function DeleteDialog({
             // open while the server deletes, and shows an error if it refuses.
             <form action={formAction}>
               <Button type="submit" variant="danger" disabled={isPending}>
-                {isPending ? "Suppression…" : "Supprimer"}
+                {isPending ? "Suppression…" : actionLabel}
               </Button>
             </form>
           )}

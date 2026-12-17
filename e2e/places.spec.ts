@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { visibleText } from "./locators";
 import { signIn, TEST_ACCOUNTS } from "./test-account";
 
 test.describe("places", () => {
@@ -30,29 +31,33 @@ test.describe("places", () => {
     await page.goto("/places");
     await page.getByRole("link", { name: "Ajouter un lieu" }).first().click();
     await expect(page).toHaveURL("/places/new");
-    await page.getByLabel("Latitude").fill("45,764");
+    await page.getByRole("textbox", { name: "Latitude" }).fill("45,764");
     await page.getByRole("button", { name: "Ajouter le lieu" }).click();
-    await expect(page.getByText("Saisissez le nom du lieu.")).toBeVisible();
+    await expect(visibleText(page, "Saisissez le nom du lieu.")).toBeVisible();
     // Both errors come one after the other: the name first, then the pair.
-    await page.getByLabel("Nom").fill(name);
+    await page.getByRole("textbox", { name: "Nom" }).fill(name);
     await page.getByRole("button", { name: "Ajouter le lieu" }).click();
     await expect(
-      page.getByText("Saisissez aussi la longitude, ou videz la latitude."),
+      visibleText(page, "Saisissez aussi la longitude, ou videz la latitude."),
     ).toBeVisible();
     // What was typed is kept.
-    await expect(page.getByLabel("Latitude")).toHaveValue("45,764");
+    await expect(page.getByRole("textbox", { name: "Latitude" })).toHaveValue(
+      "45,764",
+    );
 
-    await page.getByLabel("Longitude").fill("4,836");
-    await page.getByLabel("Ville").fill("Lyon");
+    await page.getByRole("textbox", { name: "Longitude" }).fill("4,836");
+    await page.getByRole("textbox", { name: "Ville" }).fill("Lyon");
     await page.getByRole("button", { name: "Ajouter le lieu" }).click();
     await expect(page).toHaveURL(/\/places\/\d+$/);
     await expect(page.getByRole("heading", { name })).toBeVisible();
-    await expect(page.getByText("45,764 ; 4,836")).toBeVisible();
+    await expect(visibleText(page, "45,764 ; 4,836")).toBeVisible();
     const placeUrl = page.url();
 
     // Find it with the search box: the URL keeps the search.
     await page.goto("/places");
-    await page.getByLabel("Rechercher un lieu").fill(name);
+    await page
+      .getByRole("searchbox", { name: "Rechercher un lieu" })
+      .fill(name);
     await expect(page).toHaveURL(/[?&]q=/);
     await expect(page.getByRole("link", { name })).toBeVisible();
     await expect(page.getByRole("table").getByRole("row")).toHaveCount(2);
@@ -60,11 +65,13 @@ test.describe("places", () => {
     // Edit.
     await page.goto(placeUrl);
     await page.getByRole("link", { name: "Modifier" }).click();
-    await expect(page.getByLabel("Ville")).toHaveValue("Lyon");
-    await page.getByLabel("Ville").fill("Villeurbanne");
+    await expect(page.getByRole("textbox", { name: "Ville" })).toHaveValue(
+      "Lyon",
+    );
+    await page.getByRole("textbox", { name: "Ville" }).fill("Villeurbanne");
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page).toHaveURL(placeUrl);
-    await expect(page.getByText("Villeurbanne")).toBeVisible();
+    await expect(visibleText(page, "Villeurbanne")).toBeVisible();
 
     // Delete, after confirmation.
     await page.getByRole("button", { name: "Supprimer" }).click();

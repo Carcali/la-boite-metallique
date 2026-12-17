@@ -2,8 +2,9 @@ import "server-only";
 
 import type { Transaction } from "@/db";
 import { places } from "@/db/schema/places";
+import { normalizeLabel } from "@/lib/labels";
 
-import { buildPlaceOptions, findPlaceOption, normalizeLabel } from "./options";
+import { buildPlaceOptions, findPlaceOption } from "./options";
 
 /**
  * Turns the texts typed in place fields into place ids, inside the caller's

@@ -14,6 +14,7 @@ import type { PersonStatus } from "@/lib/completion";
 import { formatPlaceLabel } from "@/lib/places/options";
 
 import type { PersonLinks } from "./format";
+import { buildPersonOptions, type PersonOption } from "./options";
 
 export const PEOPLE_PAGE_SIZE = 25;
 
@@ -143,4 +144,27 @@ export async function getPersonLinks(
     appearances: appearanceCount.value,
     relationships: relationshipCount.value,
   };
+}
+
+/** Every person, as offered in a person field (sorted like the list). */
+export async function listPersonOptions(
+  client: Transaction | typeof db = db,
+): Promise<PersonOption[]> {
+  const rows = await client
+    .select({
+      id: people.id,
+      firstName: people.firstName,
+      lastName: people.lastName,
+      birthName: people.birthName,
+      sex: people.sex,
+      birthDateStart: people.birthDateStart,
+      birthDatePrecision: people.birthDatePrecision,
+    })
+    .from(people)
+    .orderBy(
+      sql`${inFrenchOrder(sql`coalesce(${people.lastName}, ${people.birthName})`)} nulls last`,
+      inFrenchOrder(people.firstName),
+      asc(people.id),
+    );
+  return buildPersonOptions(rows);
 }

@@ -1,3 +1,5 @@
+import { formatFuzzyDate, type DatePrecision } from "@/lib/dates";
+
 import type { Sex } from "./validation";
 
 type NameParts = {
@@ -48,4 +50,26 @@ export function describePersonLinks(links: PersonLinks): string | null {
       `${links.relationships} lien${links.relationships > 1 ? "s" : ""} familia${links.relationships > 1 ? "ux" : "l"}`,
   ].filter((part): part is string => typeof part === "string");
   return parts.length > 0 ? parts.join(" et ") : null;
+}
+
+type LifeDates = {
+  birthDateStart: string | null;
+  birthDatePrecision: DatePrecision | null;
+  deathDateStart: string | null;
+  deathDatePrecision: DatePrecision | null;
+};
+
+/** "1932 – 2001", "1932" without a death date, "? – 2001"; null when neither is known. */
+export function formatLifespan(person: LifeDates): string | null {
+  const birth = formatFuzzyDate({
+    start: person.birthDateStart,
+    precision: person.birthDatePrecision,
+  });
+  const death = formatFuzzyDate({
+    start: person.deathDateStart,
+    precision: person.deathDatePrecision,
+  });
+  if (!birth && !death) return null;
+  if (!death) return birth;
+  return `${birth ?? "?"} – ${death}`;
 }

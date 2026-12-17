@@ -19,3 +19,10 @@ function getPostgresCode(error: unknown): string | undefined {
 export function isForeignKeyViolation(error: unknown): boolean {
   return getPostgresCode(error) === FOREIGN_KEY_VIOLATION;
 }
+
+const UNIQUE_VIOLATION = "23505";
+
+/** True when a row could not be saved because it already exists (unique constraint). */
+export function isUniqueViolation(error: unknown): boolean {
+  return getPostgresCode(error) === UNIQUE_VIOLATION;
+}

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   describePersonLinks,
   formatBirthName,
+  formatLifespan,
   formatNickname,
   formatPersonName,
 } from "./format";
@@ -89,5 +90,43 @@ describe("describePersonLinks", () => {
     expect(
       describePersonLinks({ appearances: 0, relationships: 0 }),
     ).toBeNull();
+  });
+});
+
+describe("formatLifespan", () => {
+  const dates = {
+    birthDateStart: null,
+    birthDatePrecision: null,
+    deathDateStart: null,
+    deathDatePrecision: null,
+  };
+
+  it("joins birth and death", () => {
+    expect(
+      formatLifespan({
+        birthDateStart: "1932-01-01",
+        birthDatePrecision: "year",
+        deathDateStart: "2001-03-12",
+        deathDatePrecision: "day",
+      }),
+    ).toBe("1932 – 12 mars 2001");
+  });
+
+  it("shows what is known", () => {
+    expect(
+      formatLifespan({
+        ...dates,
+        birthDateStart: "1930-01-01",
+        birthDatePrecision: "decade",
+      }),
+    ).toBe("années 1930");
+    expect(
+      formatLifespan({
+        ...dates,
+        deathDateStart: "2001-01-01",
+        deathDatePrecision: "year",
+      }),
+    ).toBe("? – 2001");
+    expect(formatLifespan(dates)).toBeNull();
   });
 });

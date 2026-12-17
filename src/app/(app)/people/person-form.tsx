@@ -161,7 +161,6 @@ export function PersonForm({
       </fieldset>
 
       <FormField
-        id="notes"
         label="Notes"
         hint="Notes internes : sources, doutes, choses à vérifier."
         errors={errors?.notes}

@@ -22,7 +22,7 @@ export function Field({
   ...inputProps
 }: FieldProps) {
   return (
-    <FormField id={id ?? name} label={label} hint={hint} errors={errors}>
+    <FormField id={id} label={label} hint={hint} errors={errors}>
       {(control) => <Input name={name} {...control} {...inputProps} />}
     </FormField>
   );
