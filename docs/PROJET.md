@@ -236,17 +236,26 @@ Les routes sont en anglais ; les libellés affichés sont en français.
 - Limitation des tentatives de connexion.
 
 ### Galerie — `/gallery`, `/photos/[id]`
-- Grille justifiée, visionneuse plein écran avec légende, date, lieu et personnes.
-- Filtres combinables dans l'URL : `person`, `place`, `decade`, `chapter`, `incomplete`.
-- « Photos où X et Y apparaissent ensemble ».
+- Grille justifiée (react-photo-album), 48 photos par page. Chaque vignette est un lien vers la fiche ;
+  un clic ouvre la visionneuse (image 1600 px, flèches, clavier, glissement au doigt, zoom) sur les photos de la page,
+  avec titre, date, lieu, personnes, légende et un lien « Ouvrir la fiche ».
+- Filtres combinables dans l'URL, avec le nombre de photos trouvées et « Effacer les filtres » :
+  - `person` : une ou plusieurs personnes (5 au plus) ; avec plusieurs, seules les photos où elles apparaissent
+    **ensemble** (« Photos où X et Y apparaissent ensemble ») ;
+  - `place` ; `chapter`, ou « Sans chapitre » (`none`) ;
+  - `decade`, ou « Sans date » (`none`) : une photo est dans une décennie si sa période la **chevauche** :
+    « vers 1950 » (1948–1952) figure dans les années 1940 et dans les années 1950 ;
+  - `incomplete` : photos dont la complétion est inférieure à 100 %.
+  Les listes ne proposent que les personnes et les lieux présents sur des photos, et les décennies couvertes.
+- Tri (`sort`) : chronologique par défaut (sur `date_start`, photos sans date à la fin), ou « Dernières importées »
+  (`recent`), où mène le lien affiché après un import.
+- Bouton « Voir les photos » sur les fiches personne, lieu et chapitre : la galerie filtrée.
 - Ajout par glisser-déposer, upload multiple direct vers R2, génération des miniatures.
   Formats acceptés : JPEG et PDF (une photo par PDF), 25 Mo au plus par fichier ; un faux JPEG ou un fichier abîmé
   est refusé avec un message clair, de même qu'un fichier dont le nom est déjà importé.
   Page `/photos/import`, réservée aux éditeurs ; chaque fichier importé mène à sa fiche.
 - Import d'un dossier entier en ligne de commande (`pnpm photos:import`), avec simulation (`--dry-run`) ;
   un fichier dont le nom est déjà importé est sauté, ce qui permet de relancer l'import après une interruption.
-- Première version de `/gallery` (étape « Stockage ») : les 60 dernières photos importées, en vignettes.
-  La grille justifiée, les filtres et la visionneuse arrivent avec l'étape « photos ».
 - Fiche photo (`/photos/[id]`) : recto/verso (onglets), tous les champs, score et ce qu'il manque, liste des
   personnes avec position et certitude, lien vers le fichier scanné.
   - Modifier (`/photos/[id]/edit`, éditeurs) : titre, date floue, lieu (créé s'il est nouveau), chapitre, légende.

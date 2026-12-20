@@ -1,10 +1,11 @@
-import { Pencil } from "lucide-react";
+import { Images, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/page-header";
 import { ButtonLink } from "@/components/ui/button-link";
 import { requireUser } from "@/lib/guards";
+import { serializeGallerySearchParams } from "@/lib/photos/search-params";
 import { deletePlace } from "@/lib/places/actions";
 import { getPlace, getPlaceUsage } from "@/lib/places/queries";
 import { describePlaceUsage } from "@/lib/places/usage";
@@ -49,6 +50,17 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
         back={{ href: "/places", label: "Tous les lieux" }}
         actions={
           <>
+            {usage.photos > 0 && (
+              <ButtonLink
+                href={serializeGallerySearchParams("/gallery", {
+                  place: place.id,
+                })}
+                variant="secondary"
+              >
+                <Images aria-hidden size={16} />
+                Voir les photos
+              </ButtonLink>
+            )}
             {canEdit(user.role) && (
               <ButtonLink href={`/places/${place.id}/edit`} variant="secondary">
                 <Pencil aria-hidden size={16} />

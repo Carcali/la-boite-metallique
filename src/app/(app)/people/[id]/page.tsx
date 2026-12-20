@@ -1,4 +1,4 @@
-import { Network, Pencil } from "lucide-react";
+import { Images, Network, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -18,6 +18,7 @@ import {
 } from "@/lib/people/format";
 import { getPerson, getPersonLinks } from "@/lib/people/queries";
 import { getPortrait, listPersonPhotos } from "@/lib/photos/queries";
+import { serializeGallerySearchParams } from "@/lib/photos/search-params";
 import { getFamily } from "@/lib/relationships/queries";
 import { SEX_LABELS } from "@/lib/people/validation";
 import { canDelete, canEdit } from "@/lib/roles";
@@ -82,6 +83,17 @@ export default async function PersonPage({
         back={{ href: "/people", label: "Toutes les personnes" }}
         actions={
           <>
+            {photos.length > 0 && (
+              <ButtonLink
+                href={serializeGallerySearchParams("/gallery", {
+                  person: [person.id],
+                })}
+                variant="secondary"
+              >
+                <Images aria-hidden size={16} />
+                Voir les photos
+              </ButtonLink>
+            )}
             {/* Only someone with a family link is in the tree. */}
             {links.relationships > 0 && (
               <ButtonLink

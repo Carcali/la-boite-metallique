@@ -202,7 +202,9 @@ export function PhotoImporter() {
           </ul>
           {doneCount > 0 && !isBusy && (
             <p>
-              <Link href="/gallery">Voir les photos dans la galerie</Link>
+              <Link href="/gallery?sort=recent">
+                Voir les photos dans la galerie
+              </Link>
             </p>
           )}
         </>

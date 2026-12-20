@@ -85,6 +85,10 @@ export function buildOriginalKey(type: AcceptedType, uuid: string): string {
   return `originals/${uuid}.${ACCEPTED_TYPES[type]}`;
 }
 
+/** Longest side of the thumbnail (grid) and of the web image (viewer). */
+export const THUMB_SIZE = 400;
+export const WEB_SIZE = 1600;
+
 /** The parts of an original's key; null when it is not one (forged key…). */
 export function parseOriginalKey(
   key: string,

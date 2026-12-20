@@ -1,29 +1,50 @@
 import { Upload } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { ButtonLink } from "@/components/ui/button-link";
+import { Pagination } from "@/components/ui/pagination";
 import { requireUser } from "@/lib/guards";
-import { listRecentPhotos, RECENT_PHOTOS_LIMIT } from "@/lib/photos/queries";
+import {
+  getGalleryFilterOptions,
+  listGalleryPhotos,
+} from "@/lib/photos/queries";
+import {
+  isGalleryFiltered,
+  loadGallerySearchParams,
+  normalizePersonFilter,
+  serializeGallerySearchParams,
+} from "@/lib/photos/search-params";
 import { canEdit } from "@/lib/roles";
 
+import { GalleryFilters } from "./gallery-filters";
 import styles from "./gallery.module.scss";
-
-/** Thumbnails loaded at once (about the first two rows on a wide screen). */
-const EAGER_THUMBNAILS = 12;
+import { PhotoGrid } from "./photo-grid";
 
 export const metadata: Metadata = {
   title: "Galerie",
 };
 
-// Browse, first version: the latest imported photos. The justified grid,
-// filters, pages and the viewer come with the next step (feat/photos).
-export default async function GalleryPage() {
+/** "1 photo", "12 photos"; "trouvée(s)" when filtered. */
+function formatCount(total: number, isFiltered: boolean): string {
+  const plural = total > 1 ? "s" : "";
+  return `${total} photo${plural}${isFiltered ? ` trouvée${plural}` : ""}`;
+}
+
+// Browse: the photos in justified rows, filtered and sorted from the URL,
+// 48 per page; a click opens the viewer.
+export default async function GalleryPage({
+  searchParams,
+}: PageProps<"/gallery">) {
   const user = await requireUser();
-  const photos = await listRecentPhotos();
+  const params = await loadGallerySearchParams(searchParams);
+  const filters = { ...params, person: normalizePersonFilter(params.person) };
+  const [result, options] = await Promise.all([
+    listGalleryPhotos(filters),
+    getGalleryFilterOptions(filters),
+  ]);
+  const isFiltered = isGalleryFiltered(filters);
   const importButton = canEdit(user.role) && (
     <ButtonLink href="/photos/import">
       <Upload aria-hidden size={16} />
@@ -31,45 +52,61 @@ export default async function GalleryPage() {
     </ButtonLink>
   );
 
-  return (
-    <>
-      <PageHeader
-        title="Galerie"
-        description={`Les ${RECENT_PHOTOS_LIMIT} dernières photos importées.`}
-        actions={importButton}
-      />
-      {photos.length === 0 ? (
+  if (result.total === 0 && !isFiltered) {
+    return (
+      <>
+        <PageHeader title="Galerie" actions={importButton} />
         <EmptyState
           title="Aucune photo pour l’instant."
           description="Les scans importés apparaîtront ici."
           action={importButton}
         />
-      ) : (
-        <ul className={styles.grid} aria-label="Dernières photos">
-          {photos.map((photo, index) => (
-            <li key={photo.id}>
-              <Link href={`/photos/${photo.id}`} className={styles.tile}>
-                <Image
-                  // Thumbnails are made at import (400 px WebP) and served by a
-                  // signed URL: no Next.js optimisation on top.
-                  unoptimized
-                  // The first rows are on screen at once: no lazy loading for them.
-                  loading={index < EAGER_THUMBNAILS ? "eager" : "lazy"}
-                  src={photo.thumbUrl}
-                  alt={photo.label}
-                  width={photo.width}
-                  height={photo.height}
-                  className={styles.image}
-                />
-                {/* Already the image's alt text, which names the link. */}
-                <span className={styles.label} aria-hidden>
-                  {photo.label}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PageHeader
+        title="Galerie"
+        description="Filtrez par personne, lieu, décennie ou chapitre ; cliquez sur une photo pour l’agrandir."
+        actions={importButton}
+      />
+
+      <div className={styles.gallery}>
+        <GalleryFilters
+          people={options.people}
+          places={options.places}
+          decades={options.decades}
+          chapters={options.chapters}
+        />
+
+        <p className={styles.count} aria-live="polite">
+          {formatCount(result.total, isFiltered)}
+        </p>
+
+        {result.total === 0 ? (
+          <EmptyState
+            title="Aucune photo ne correspond à ces filtres."
+            description="Retirez un filtre, ou effacez-les pour revoir toutes les photos."
+          />
+        ) : (
+          <>
+            <PhotoGrid photos={result.items} />
+            <Pagination
+              page={result.page}
+              pageCount={result.pageCount}
+              hrefForPage={(target) =>
+                // Default values (no filter, date order, page 1) stay out of the URL.
+                serializeGallerySearchParams("/gallery", {
+                  ...filters,
+                  page: target,
+                })
+              }
+            />
+          </>
+        )}
+      </div>
     </>
   );
 }

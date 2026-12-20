@@ -1,23 +1,54 @@
 import "server-only";
 
-import { asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  exists,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  max,
+  min,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 
 import { db } from "@/db";
+import { inFrenchOrder } from "@/db/collation";
 import { appearances } from "@/db/schema/appearances";
 import { users } from "@/db/schema/auth";
 import { chapters } from "@/db/schema/chapters";
 import { people } from "@/db/schema/people";
 import { photos } from "@/db/schema/photos";
 import { places } from "@/db/schema/places";
+import { listChapterOptions } from "@/lib/chapters/queries";
+import { formatFuzzyDate } from "@/lib/dates";
 import { formatPersonName } from "@/lib/people/format";
-import { formatPlaceLabel } from "@/lib/places/options";
+import { buildPersonOptions, type PersonOption } from "@/lib/people/options";
+import {
+  buildPlaceOptions,
+  formatPlaceLabel,
+  type PlaceOption,
+} from "@/lib/places/options";
 import { createReadUrl } from "@/lib/storage";
 
-import { getPhotoLabel } from "./format";
-import { derivedKeys, parseOriginalKey } from "./upload";
+import { fitWithin, getPhotoLabel } from "./format";
+import {
+  getDecadeRange,
+  listDecades,
+  NONE,
+  type GalleryFilters,
+} from "./search-params";
+import { derivedKeys, parseOriginalKey, WEB_SIZE } from "./upload";
 
-/** How many photos the gallery shows for now (filters and pages: next step). */
-export const RECENT_PHOTOS_LIMIT = 60;
+/** Photos per gallery page (a multiple of most row lengths). */
+export const GALLERY_PAGE_SIZE = 48;
 
 export type PhotoThumbnail = {
   id: number;
@@ -160,8 +191,95 @@ export async function listPersonPhotos(personId: number) {
   );
 }
 
-/** The latest imported photos, newest first. */
-export async function listRecentPhotos(): Promise<PhotoThumbnail[]> {
+export type GalleryPhoto = PhotoThumbnail & {
+  /** The 1600 px image shown in the viewer, and its size. */
+  web: { url: string; width: number; height: number };
+  date: string | null;
+  place: string | null;
+  caption: string | null;
+  /** Names of the people on the photo, in French order. */
+  people: string[];
+};
+
+/** The SQL conditions of the gallery's filters (all must hold). */
+function galleryConditions(filters: GalleryFilters): SQL[] {
+  const conditions: SQL[] = [];
+  if (filters.person.length > 0) {
+    // Photos where every chosen person appears: as many appearances among
+    // them as people chosen (one appearance per person and photo at most).
+    conditions.push(
+      inArray(
+        photos.id,
+        db
+          .select({ photoId: appearances.photoId })
+          .from(appearances)
+          .where(inArray(appearances.personId, filters.person))
+          .groupBy(appearances.photoId)
+          .having(sql`count(*) = ${filters.person.length}`),
+      ),
+    );
+  }
+  if (filters.place !== null)
+    conditions.push(eq(photos.placeId, filters.place));
+  if (filters.decade === NONE) {
+    conditions.push(isNull(photos.dateStart));
+  } else if (filters.decade !== null) {
+    // Every photo whose date range touches the decade: "vers 1950"
+    // (1948–1952) is in the 1940s and in the 1950s.
+    const decade = getDecadeRange(filters.decade);
+    conditions.push(
+      lte(photos.dateStart, decade.end),
+      gte(photos.dateEnd, decade.start),
+    );
+  }
+  if (filters.chapter === NONE) {
+    conditions.push(isNull(photos.chapterId));
+  } else if (filters.chapter !== null) {
+    conditions.push(eq(photos.chapterId, filters.chapter));
+  }
+  if (filters.incomplete) conditions.push(lt(photos.completionScore, 100));
+  return conditions;
+}
+
+/** Names of the people on each photo, in French order. */
+async function listPeopleByPhoto(
+  photoIds: number[],
+): Promise<Map<number, string[]>> {
+  const names = new Map<number, string[]>();
+  if (photoIds.length === 0) return names;
+  const rows = await db
+    .select({
+      photoId: appearances.photoId,
+      firstName: people.firstName,
+      lastName: people.lastName,
+      birthName: people.birthName,
+    })
+    .from(appearances)
+    .innerJoin(people, eq(appearances.personId, people.id))
+    .where(inArray(appearances.photoId, photoIds))
+    .orderBy(inFrenchOrder(people.firstName), asc(people.id));
+  for (const row of rows) {
+    names.set(row.photoId, [
+      ...(names.get(row.photoId) ?? []),
+      formatPersonName(row),
+    ]);
+  }
+  return names;
+}
+
+/**
+ * One page of the gallery: the photos that match every filter, oldest first
+ * (undated ones last) or latest imported first, with what the viewer shows.
+ */
+export async function listGalleryPhotos(filters: GalleryFilters) {
+  const where = and(...galleryConditions(filters));
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(photos)
+    .where(where);
+  const pageCount = Math.max(1, Math.ceil(total / GALLERY_PAGE_SIZE));
+  const page = Math.min(Math.max(1, filters.page), pageCount);
+
   const rows = await db
     .select({
       id: photos.id,
@@ -170,20 +288,136 @@ export async function listRecentPhotos(): Promise<PhotoThumbnail[]> {
       width: photos.width,
       height: photos.height,
       frontKey: photos.frontKey,
+      dateStart: photos.dateStart,
+      datePrecision: photos.datePrecision,
+      caption: photos.caption,
+      place: { name: places.name, city: places.city },
     })
     .from(photos)
-    .orderBy(desc(photos.createdAt), desc(photos.id))
-    .limit(RECENT_PHOTOS_LIMIT);
+    .leftJoin(places, eq(photos.placeId, places.id))
+    .where(where)
+    .orderBy(
+      ...(filters.sort === "recent"
+        ? [desc(photos.createdAt), desc(photos.id)]
+        : [
+            sql`${photos.dateStart} nulls last`,
+            asc(photos.dateEnd),
+            asc(photos.id),
+          ]),
+    )
+    .limit(GALLERY_PAGE_SIZE)
+    .offset((page - 1) * GALLERY_PAGE_SIZE);
 
-  return Promise.all(
-    rows.map(async (row) => ({
-      id: row.id,
-      label: getPhotoLabel(row),
-      width: row.width,
-      height: row.height,
-      thumbUrl: await getThumbnailUrl(row.frontKey),
-    })),
+  const peopleByPhoto = await listPeopleByPhoto(rows.map((row) => row.id));
+  const items: GalleryPhoto[] = await Promise.all(
+    rows.map(async (row) => {
+      const keys = derivedKeysOf(row.frontKey);
+      const [thumbUrl, webUrl] = await Promise.all([
+        createReadUrl(keys.thumb),
+        createReadUrl(keys.web),
+      ]);
+      return {
+        id: row.id,
+        label: getPhotoLabel(row),
+        width: row.width,
+        height: row.height,
+        thumbUrl,
+        web: { url: webUrl, ...fitWithin(row.width, row.height, WEB_SIZE) },
+        date: formatFuzzyDate({
+          start: row.dateStart,
+          precision: row.datePrecision,
+        }),
+        place: row.place ? formatPlaceLabel(row.place) : null,
+        caption: row.caption,
+        people: peopleByPhoto.get(row.id) ?? [],
+      };
+    }),
   );
+
+  return { items, total, page, pageCount };
+}
+
+export type GalleryFilterOptions = {
+  people: PersonOption[];
+  places: PlaceOption[];
+  decades: number[];
+  chapters: { id: number; label: string }[];
+};
+
+/**
+ * What the gallery's filters offer: the people on at least one photo, the
+ * places of the photos, the decades their dates cover, every chapter. The
+ * chosen values are always included, even without a photo (a shared link).
+ */
+export async function getGalleryFilterOptions(
+  filters: GalleryFilters,
+): Promise<GalleryFilterOptions> {
+  const chosenPeople =
+    filters.person.length > 0 ? inArray(people.id, filters.person) : undefined;
+  const chosenPlace =
+    filters.place !== null ? eq(places.id, filters.place) : undefined;
+
+  const [personRows, placeRows, [range], chapterOptions] = await Promise.all([
+    db
+      .select({
+        id: people.id,
+        firstName: people.firstName,
+        lastName: people.lastName,
+        birthName: people.birthName,
+        sex: people.sex,
+        birthDateStart: people.birthDateStart,
+        birthDatePrecision: people.birthDatePrecision,
+      })
+      .from(people)
+      .where(
+        or(
+          exists(
+            db
+              .select({ one: sql`1` })
+              .from(appearances)
+              .where(eq(appearances.personId, people.id)),
+          ),
+          chosenPeople,
+        ),
+      )
+      .orderBy(
+        sql`${inFrenchOrder(sql`coalesce(${people.lastName}, ${people.birthName})`)} nulls last`,
+        inFrenchOrder(people.firstName),
+        asc(people.id),
+      ),
+    db
+      .select({ id: places.id, name: places.name, city: places.city })
+      .from(places)
+      .where(
+        or(
+          exists(
+            db
+              .select({ one: sql`1` })
+              .from(photos)
+              .where(eq(photos.placeId, places.id)),
+          ),
+          chosenPlace,
+        ),
+      )
+      .orderBy(inFrenchOrder(places.name), asc(places.id)),
+    db
+      .select({ earliest: min(photos.dateStart), latest: max(photos.dateEnd) })
+      .from(photos),
+    listChapterOptions(),
+  ]);
+
+  const decades = listDecades(range.earliest, range.latest);
+  if (typeof filters.decade === "number" && !decades.includes(filters.decade)) {
+    decades.push(filters.decade);
+    decades.sort((a, b) => a - b);
+  }
+
+  return {
+    people: buildPersonOptions(personRows),
+    places: buildPlaceOptions(placeRows),
+    decades,
+    chapters: chapterOptions,
+  };
 }
 
 /** Names of the scans already imported, among the given ones (bulk import). */
