@@ -1,5 +1,17 @@
 @use "mixins" as *;
 
+// The chosen photo, cropped to a square (no face cropping for now).
+.portrait {
+  display: block;
+  width: 10rem;
+  height: auto;
+  aspect-ratio: 1;
+  margin-bottom: var(--space-6);
+  object-fit: cover;
+  background-color: var(--color-muted);
+  border-radius: var(--radius-lg);
+}
+
 .details {
   display: grid;
   gap: var(--space-4);

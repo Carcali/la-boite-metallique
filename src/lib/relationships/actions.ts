@@ -10,11 +10,9 @@ import { isUniqueViolation } from "@/db/errors";
 import { people } from "@/db/schema/people";
 import { relationships } from "@/db/schema/relationships";
 import type { DeleteState } from "@/lib/action-state";
-import { computePersonCompletion, getPersonStatus } from "@/lib/completion";
 import { readFuzzyDateForm } from "@/lib/dates";
 import { requireRole } from "@/lib/guards";
-import { findPersonOption } from "@/lib/people/options";
-import { listPersonOptions } from "@/lib/people/queries";
+import { resolvePersonChoice } from "@/lib/people/resolve";
 import { EDITOR_ROLES } from "@/lib/roles";
 import { idSchema } from "@/lib/validation";
 
@@ -69,38 +67,19 @@ async function resolveRelative(
   tx: Transaction,
   input: RelationshipInput,
 ): Promise<number> {
-  if (input.mode === "existing") {
-    const option = findPersonOption(
-      await listPersonOptions(tx),
-      input.relative,
+  const id = await resolvePersonChoice(
+    tx,
+    input.mode === "existing"
+      ? { mode: "existing", label: input.relative }
+      : input,
+  );
+  if (id === null) {
+    throw new RuleViolation(
+      "Aucune fiche ne porte ce nom : choisissez une personne proposée, ou créez une nouvelle fiche.",
+      "relative",
     );
-    if (!option) {
-      throw new RuleViolation(
-        "Aucune fiche ne porte ce nom : choisissez une personne proposée, ou créez une nouvelle fiche.",
-        "relative",
-      );
-    }
-    return option.id;
   }
-
-  const completionScore = computePersonCompletion({
-    firstName: input.firstName,
-    lastName: input.lastName,
-    birthDateStart: null,
-    portraitPhotoId: null,
-    appearanceCount: 0,
-  });
-  const [person] = await tx
-    .insert(people)
-    .values({
-      firstName: input.firstName,
-      lastName: input.lastName,
-      sex: input.sex,
-      completionScore,
-      status: getPersonStatus(completionScore),
-    })
-    .returning({ id: people.id });
-  return person.id;
+  return id;
 }
 
 /**

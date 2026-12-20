@@ -5,6 +5,7 @@ import {
   derivedKeys,
   detectStoredExtension,
   formatFileSize,
+  listScanFileKeys,
   MAX_UPLOAD_BYTES,
   parseOriginalKey,
   tooLargeMessage,
@@ -97,6 +98,22 @@ describe("storage keys", () => {
       thumb: `thumbs/${UUID}.webp`,
       web: `web/${UUID}.webp`,
     });
+  });
+
+  it("lists every file of a front and back scan", () => {
+    const back = "1a2b3c4d-0000-4000-8000-000000000001";
+    expect(
+      listScanFileKeys([`originals/${UUID}.jpg`, `originals/${back}.pdf`]),
+    ).toEqual([
+      `originals/${UUID}.jpg`,
+      `thumbs/${UUID}.webp`,
+      `web/${UUID}.webp`,
+      `originals/${back}.pdf`,
+      `thumbs/${back}.webp`,
+      `web/${back}.webp`,
+    ]);
+    // No back scan; a key from elsewhere is deleted as it is.
+    expect(listScanFileKeys([null, "other/key"])).toEqual(["other/key"]);
   });
 });
 

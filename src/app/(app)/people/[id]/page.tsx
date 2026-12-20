@@ -1,5 +1,6 @@
 import { Network, Pencil } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -16,6 +17,7 @@ import {
   formatPersonName,
 } from "@/lib/people/format";
 import { getPerson, getPersonLinks } from "@/lib/people/queries";
+import { getPortrait, listPersonPhotos } from "@/lib/photos/queries";
 import { getFamily } from "@/lib/relationships/queries";
 import { SEX_LABELS } from "@/lib/people/validation";
 import { canDelete, canEdit } from "@/lib/roles";
@@ -24,6 +26,7 @@ import { parseId } from "@/lib/validation";
 
 import { DeletePersonButton } from "./delete-button";
 import { FamilySection } from "./family-section";
+import { PersonPhotos } from "./person-photos";
 import styles from "./person.module.scss";
 
 export async function generateMetadata({
@@ -43,12 +46,16 @@ export default async function PersonPage({
   const user = await requireUser();
   const id = parseId((await params).id);
   if (!id) notFound();
-  const [person, links, family] = await Promise.all([
+  const [person, links, family, photos] = await Promise.all([
     getPerson(id),
     getPersonLinks(id),
     getFamily(id),
+    listPersonPhotos(id),
   ]);
   if (!person) notFound();
+  const portrait = person.portraitPhotoId
+    ? await getPortrait(person.portraitPhotoId)
+    : null;
 
   const name = formatPersonName(person);
   const subtitle = [formatBirthName(person), formatNickname(person.nickname)]
@@ -106,6 +113,17 @@ export default async function PersonPage({
         }
       />
 
+      {portrait && (
+        <Image
+          unoptimized
+          src={portrait.thumbUrl}
+          alt={`Portrait de ${name}`}
+          width={160}
+          height={160}
+          className={styles.portrait}
+        />
+      )}
+
       <dl className={styles.details}>
         <div className={styles.item}>
           <dt>Naissance</dt>
@@ -153,6 +171,13 @@ export default async function PersonPage({
           </dd>
         </div>
       </dl>
+
+      <PersonPhotos
+        personId={person.id}
+        photos={photos}
+        portraitPhotoId={person.portraitPhotoId}
+        canEdit={canEdit(user.role)}
+      />
 
       <FamilySection
         personId={person.id}

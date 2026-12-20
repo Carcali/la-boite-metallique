@@ -90,6 +90,7 @@
 .name {
   overflow: hidden;
   font-weight: var(--weight-medium);
+  color: inherit;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

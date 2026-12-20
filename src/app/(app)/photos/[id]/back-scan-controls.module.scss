@@ -1,0 +1,30 @@
+@use "mixins" as *;
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+// The button opens the file picker: the input itself stays out of sight.
+.input {
+  @include visually-hidden;
+}
+
+.status,
+.hint {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+.error {
+  font-size: var(--text-sm);
+  color: var(--color-destructive);
+}

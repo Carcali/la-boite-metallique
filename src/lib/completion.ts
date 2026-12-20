@@ -74,6 +74,19 @@ export function computePersonCompletion(person: PersonCompletionInput): number {
   );
 }
 
+/** What a photo still lacks, in French, in the weights' order. */
+export function listMissingPhotoCriteria(
+  photo: PhotoCompletionInput,
+): string[] {
+  return [
+    !isFilled(photo.title) && "titre",
+    !isFilled(photo.dateStart) && "date",
+    !isFilled(photo.placeId) && "lieu",
+    photo.appearanceCount === 0 && "au moins une personne",
+    !isFilled(photo.caption) && "légende",
+  ].filter((criterion): criterion is string => typeof criterion === "string");
+}
+
 /** What a person's record still lacks, in French, in the weights' order. */
 export function listMissingPersonCriteria(
   person: PersonCompletionInput,

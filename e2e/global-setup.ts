@@ -38,6 +38,8 @@ export default async function globalSetup() {
 
   // The storage bucket and its CORS rule (same as `pnpm storage:setup`).
   runScript("scripts/setup-storage.mts");
+  // Photos left by an interrupted run: the same file names would be refused.
+  runScript("e2e/cleanup-photos.mts");
 
   // Synthetic scans to import.
   mkdirSync(FIXTURES_DIR, { recursive: true });
@@ -50,4 +52,12 @@ export default async function globalSetup() {
   );
   writeFileSync(fixturePath(FIXTURES.png), await sharp(jpeg).png().toBuffer());
   writeFileSync(fixturePath(FIXTURES.fakeJpeg), "Ceci n’est pas une photo.");
+  writeFileSync(
+    fixturePath(FIXTURES.record),
+    await createTestJpeg({ width: 1200, height: 900 }),
+  );
+  writeFileSync(
+    fixturePath(FIXTURES.recordBack),
+    await createTestJpeg({ width: 1200, height: 900, orientation: 6 }),
+  );
 }

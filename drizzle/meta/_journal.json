@@ -29,6 +29,13 @@
       "when": 1797603501344,
       "tag": "0003_unique_chapter_titles",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797762559468,
+      "tag": "0004_unique_photo_filenames",
+      "breakpoints": true
     }
   ]
 }

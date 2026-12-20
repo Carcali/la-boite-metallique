@@ -24,6 +24,10 @@ export const ACCEPTED_EXTENSIONS: Record<AcceptedType, string[]> = {
 export const UNSUPPORTED_TYPE_MESSAGE =
   "Format non accepté : JPEG ou PDF uniquement.";
 
+/** The file name tells scans apart: a second file with the same name is refused. */
+export const DUPLICATE_NAME_MESSAGE =
+  "Un fichier de ce nom est déjà importé : renommez-le s’il s’agit d’un autre scan.";
+
 const sizeFormat = new Intl.NumberFormat("fr-FR", {
   maximumFractionDigits: 1,
 });
@@ -94,12 +98,30 @@ export function derivedKeys(uuid: string): { thumb: string; web: string } {
   return { thumb: `thumbs/${uuid}.webp`, web: `web/${uuid}.webp` };
 }
 
-export const completeUploadSchema = z.object({
-  key: z.string().refine((key) => parseOriginalKey(key) !== null, {
+/** Every stored file of these scans: each original and its derived images. */
+export function listScanFileKeys(originalKeys: (string | null)[]): string[] {
+  return originalKeys.flatMap((key) => {
+    if (key === null) return [];
+    const parsed = parseOriginalKey(key);
+    if (!parsed) return [key];
+    const derived = derivedKeys(parsed.uuid);
+    return [key, derived.thumb, derived.web];
+  });
+}
+
+const originalKeySchema = z
+  .string()
+  .refine((key) => parseOriginalKey(key) !== null, {
     message: "Clé de fichier invalide.",
-  }),
+  });
+
+export const completeUploadSchema = z.object({
+  key: originalKeySchema,
   filename: uploadRequestSchema.shape.filename,
 });
+
+/** The back scan: its file name is not kept. */
+export const completeBackUploadSchema = z.object({ key: originalKeySchema });
 
 /**
  * The real type of a file, read from its first bytes: the browser's word or

@@ -21,6 +21,20 @@ export async function listChapters(): Promise<ChapterListItem[]> {
     .orderBy(...bookOrder);
 }
 
+/** Every chapter, as offered in a chapter field: "3. Les vacances", in book order. */
+export async function listChapterOptions(): Promise<
+  { id: number; label: string }[]
+> {
+  const rows = await db
+    .select({ id: chapters.id, title: chapters.title })
+    .from(chapters)
+    .orderBy(...bookOrder);
+  return rows.map((row, index) => ({
+    id: row.id,
+    label: `${index + 1}. ${row.title}`,
+  }));
+}
+
 /**
  * The ids of every chapter, in book order, locked until the end of the
  * transaction (FOR UPDATE): a second save of the order waits for this one,

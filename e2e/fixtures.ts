@@ -12,6 +12,9 @@ export const FIXTURES = {
   png: "e2e-scan.png",
   /** Refused by the server: named .jpg, but it is text. */
   fakeJpeg: "e2e-faux.jpg",
+  /** The photo documented by photo-record.spec.ts, and its back. */
+  record: "e2e-fiche.jpg",
+  recordBack: "e2e-fiche-verso.jpg",
 } as const;
 
 export function fixturePath(name: string): string {

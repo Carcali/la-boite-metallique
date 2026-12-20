@@ -23,7 +23,11 @@ export const photos = pgTable(
     // Optional: it counts in the completion score. Until it is set, the UI
     // shows the original file name.
     title: text(),
-    originalFilename: text().notNull(),
+    // The scan's file name tells photos apart at import: a second file with
+    // the same name is refused (rename it first if it is another scan).
+    originalFilename: text()
+      .notNull()
+      .unique("photos_original_filename_unique"),
     // R2 object keys (originals/<uuid>.<ext>): front scan, and back scan with
     // handwritten notes if any.
     frontKey: text().notNull().unique("photos_front_key_unique"),

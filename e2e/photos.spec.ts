@@ -43,9 +43,12 @@ test("import scans, then see them in the gallery", async ({
         fixturePath,
       ),
     );
-  await expect(importRow(page, FIXTURES.jpeg)).toContainText("Importé", {
-    timeout: 30_000,
-  });
+  await expect(importRow(page, FIXTURES.jpeg).first()).toContainText(
+    "Importé",
+    {
+      timeout: 30_000,
+    },
+  );
   await expect(importRow(page, FIXTURES.pdf)).toContainText("Importé", {
     timeout: 30_000,
   });
@@ -59,6 +62,17 @@ test("import scans, then see them in the gallery", async ({
   await expect(
     page.getByRole("status").filter({ hasText: "importés sur" }),
   ).toHaveText("2 importés sur 4, 2 refusés");
+
+  // The same file name again: refused, rename it first if it is another scan.
+  await page
+    .getByLabel("Scans à importer")
+    .setInputFiles(fixturePath(FIXTURES.jpeg));
+  await expect(importRow(page, FIXTURES.jpeg).last()).toContainText(
+    "Un fichier de ce nom est déjà importé : renommez-le s’il s’agit d’un autre scan.",
+  );
+  await expect(
+    page.getByRole("status").filter({ hasText: "importés sur" }),
+  ).toHaveText("2 importés sur 5, 3 refusés");
 
   // The gallery shows them, through signed URLs.
   await page
