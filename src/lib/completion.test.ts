@@ -5,6 +5,7 @@ import {
   computePhotoCompletion,
   getPersonStatus,
   listMissingPersonCriteria,
+  listMissingPhotoCriteria,
   PERSON_COMPLETION_WEIGHTS,
   PHOTO_COMPLETION_WEIGHTS,
   type PersonCompletionInput,
@@ -119,6 +120,32 @@ describe("listMissingPersonCriteria", () => {
         birthDateStart: "1932-03-04",
         portraitPhotoId: 12,
         appearanceCount: 1,
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe("listMissingPhotoCriteria", () => {
+  it("lists every missing criterion, in French", () => {
+    expect(
+      listMissingPhotoCriteria({
+        title: "  ",
+        dateStart: "1958-01-01",
+        placeId: null,
+        caption: null,
+        appearanceCount: 0,
+      }),
+    ).toEqual(["titre", "lieu", "au moins une personne", "légende"]);
+  });
+
+  it("is empty for a documented photo", () => {
+    expect(
+      listMissingPhotoCriteria({
+        title: "Mariage de Jeanne",
+        dateStart: "1958-06-12",
+        placeId: 3,
+        caption: "Devant l’église",
+        appearanceCount: 2,
       }),
     ).toEqual([]);
   });

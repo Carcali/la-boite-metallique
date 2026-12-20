@@ -1,0 +1,92 @@
+@use "mixins" as *;
+
+.scans {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tabList {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-self: flex-start;
+  padding: var(--space-1);
+  background-color: var(--color-muted);
+  border-radius: var(--radius-md);
+}
+
+.tab {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+
+  &:hover {
+    color: var(--color-foreground);
+  }
+
+  &[data-state="active"] {
+    color: var(--color-foreground);
+    background-color: var(--color-background);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+.panel:focus-visible {
+  @include focus-ring;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.frame {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2);
+  background-color: var(--color-muted);
+  border-radius: var(--radius-lg);
+}
+
+// The whole photo stays visible: never higher than most of the screen.
+.image {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 75vh;
+  object-fit: contain;
+}
+
+// Without stored dimensions (back scan): as wide as the frame allows.
+.unsized {
+  width: 100%;
+}
+
+.original {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+
+  &:hover {
+    color: var(--color-foreground);
+  }
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}

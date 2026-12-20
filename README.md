@@ -96,7 +96,8 @@ pnpm photos:import "D:/Scans/Mamie" --email julien@exemple.fr
 ```
 
 Formats acceptés : JPEG et PDF (une photo par PDF, seule la première page est lue), 25 Mo au plus par fichier.
-Le script saute les fichiers dont le nom est déjà importé : on peut le relancer après une interruption.
+Le nom de fichier sert à reconnaître un scan : la page d'import refuse un nom déjà importé (renommer le fichier
+s'il s'agit d'un autre scan), et le script saute ces fichiers, ce qui permet de le relancer après une interruption.
 Deux fichiers de même nom dans deux sous-dossiers sont refusés (à renommer), puisque le nom sert à les reconnaître.
 Il écrit dans la base et le stockage désignés par `.env.local`. Pour importer en production, définir dans
 le terminal `DATABASE_URL` et les variables `R2_*` de production : elles priment sur celles de `.env.local`.

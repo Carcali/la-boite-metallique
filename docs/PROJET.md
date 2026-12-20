@@ -64,7 +64,7 @@ Schéma illustré (MCD et passage aux tables) : [mcd.md](mcd.md).
 |---|---|---|
 | id | integer (identity) | auto-incrémenté |
 | title | text | facultatif : compte dans le score de complétion ; à défaut, `original_filename` est affiché |
-| original_filename | text | nom du fichier scanné, obligatoire (renseigné à l'import) |
+| original_filename | text | nom du fichier scanné, obligatoire (renseigné à l'import), **unique** : un second fichier du même nom est refusé (le renommer avant s'il s'agit d'un autre scan) |
 | front_key | text | clé R2 du scan recto (original), obligatoire |
 | back_key | text | clé R2 du scan verso (annotations manuscrites) |
 | width, height | integer | lues avec sharp à l'upload |
@@ -91,7 +91,7 @@ Schéma illustré (MCD et passage aux tables) : [mcd.md](mcd.md).
 | birth_place_id | → `places` | |
 | death_date_start, death_date_end, death_date_precision | date floue | vide si vivant ou inconnu |
 | death_place_id | → `places` | |
-| portrait_photo_id | → `photos` | vignette de la fiche |
+| portrait_photo_id | → `photos` | vignette de la fiche, choisie parmi les photos où la personne apparaît (photo entière en carré, sans recadrage pour l'instant) |
 | biography | jsonb | texte riche (TipTap) |
 | notes | text | notes internes, sources, doutes |
 | status | enum `person_status` | `incomplete` / `complete`, déduit de `completion_score` |
@@ -163,8 +163,9 @@ Sert à préparer le chemin de fer du livre.
 | un lieu utilisé (photo, naissance, décès) | **refusé**, le nombre d'usages est affiché | éviter d'effacer silencieusement le lieu de centaines de photos |
 | un chapitre | ses photos repassent « sans chapitre » | un chapitre n'est qu'un regroupement |
 | un compte qui a créé des photos | **refusé** : on désactive le compte (`is_banned`) | garder l'historique de `created_by` |
-| une photo | ses apparitions sont supprimées ; une fiche dont c'était le portrait le perd | |
+| une photo | ses apparitions sont supprimées ; une fiche dont c'était le portrait le perd ; ses fichiers (recto, verso, miniatures) sont effacés | le dialogue le dit avant de confirmer |
 | une personne | ses apparitions et ses relations sont supprimées | |
+| une personne d'une photo (« Retirer ») | l'apparition seule ; si la photo était son portrait, la fiche le perd | correction de saisie, permise aux éditeurs |
 
 ---
 
@@ -240,12 +241,19 @@ Les routes sont en anglais ; les libellés affichés sont en français.
 - « Photos où X et Y apparaissent ensemble ».
 - Ajout par glisser-déposer, upload multiple direct vers R2, génération des miniatures.
   Formats acceptés : JPEG et PDF (une photo par PDF), 25 Mo au plus par fichier ; un faux JPEG ou un fichier abîmé
-  est refusé avec un message clair. Page `/photos/import`, réservée aux éditeurs.
+  est refusé avec un message clair, de même qu'un fichier dont le nom est déjà importé.
+  Page `/photos/import`, réservée aux éditeurs ; chaque fichier importé mène à sa fiche.
 - Import d'un dossier entier en ligne de commande (`pnpm photos:import`), avec simulation (`--dry-run`) ;
   un fichier dont le nom est déjà importé est sauté, ce qui permet de relancer l'import après une interruption.
 - Première version de `/gallery` (étape « Stockage ») : les 60 dernières photos importées, en vignettes.
   La grille justifiée, les filtres et la visionneuse arrivent avec l'étape « photos ».
-- Fiche photo : recto/verso, tous les champs, liste des personnes avec position et certitude.
+- Fiche photo (`/photos/[id]`) : recto/verso (onglets), tous les champs, score et ce qu'il manque, liste des
+  personnes avec position et certitude, lien vers le fichier scanné.
+  - Modifier (`/photos/[id]/edit`, éditeurs) : titre, date floue, lieu (créé s'il est nouveau), chapitre, légende.
+  - Verso (éditeurs) : ajouter, remplacer ou retirer, depuis la fiche (mêmes formats que l'import).
+  - Personnes (éditeurs) : ajouter une fiche existante ou en créer une sur place (prénom, nom, sexe), avec sa position
+    (texte libre) et sa certitude ; modifier ; retirer (la fiche reste). Une même personne n'apparaît qu'une fois.
+  - Supprimer (super admin).
 - **Édition par lots** : sélectionner plusieurs photos et leur appliquer un lieu, une date ou un chapitre.
 - **Mode « file à compléter »** (`/photos/review`) : enchaîner les photos incomplètes une par une pour une saisie rapide.
 
@@ -258,6 +266,7 @@ Les routes sont en anglais ; les libellés affichés sont en français.
 - Lieux de naissance et de décès : le champ propose les lieux connus ; un nom inconnu crée le lieu
   à l'enregistrement (le formulaire le signale avant).
 - Affichage automatique : photos où la personne apparaît, parents, unions, enfants (déduits des relations).
+- Portrait : choisi par un éditeur parmi les photos où la personne apparaît (« Choisir comme portrait »).
 - Gestion des relations depuis la fiche (section « Famille ») : parents, unions, enfants ; les frères et sœurs
   sont déduits des parents communs (avec un seul parent commun, la fiche nomme ce parent plutôt que d'affirmer
   « demi-frère »). Le parent, l'enfant ou le conjoint se choisit parmi les fiches existantes, ou se crée sur place

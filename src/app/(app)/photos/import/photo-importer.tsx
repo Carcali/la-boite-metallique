@@ -8,6 +8,7 @@ import { useDropzone, type FileRejection } from "react-dropzone";
 
 import { Button } from "@/components/ui/button";
 import { completePhotoUpload, requestPhotoUpload } from "@/lib/photos/actions";
+import { SEND_FAILED, sendFile } from "@/lib/photos/send-file";
 import {
   ACCEPTED_EXTENSIONS,
   formatFileSize,
@@ -29,42 +30,12 @@ type Item = {
   /** Share of the file sent, 0 to 100. */
   progress: number;
   error?: string;
-  thumbUrl?: string;
+  /** Once imported: the photo, to open its page. */
+  photo?: { id: number; thumbUrl: string };
 };
 
 /** Files sent to storage at the same time. */
 const PARALLEL_UPLOADS = 3;
-
-const SEND_FAILED = "L’envoi a échoué : vérifiez la connexion, puis réessayez.";
-
-/**
- * Sends a file to its signed URL. XMLHttpRequest rather than fetch: it is
- * the only one that reports the progress of an upload.
- */
-function sendFile(
-  url: string,
-  file: File,
-  contentType: string,
-  onProgress: (percent: number) => void,
-): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const request = new XMLHttpRequest();
-    request.open("PUT", url);
-    // Must be the type the URL was signed for.
-    request.setRequestHeader("Content-Type", contentType);
-    request.upload.onprogress = (event) => {
-      if (event.lengthComputable) {
-        onProgress(Math.round((event.loaded / event.total) * 100));
-      }
-    };
-    request.onload = () =>
-      request.status >= 200 && request.status < 300
-        ? resolve()
-        : reject(new Error(`Upload refused: ${request.status}`));
-    request.onerror = () => reject(new Error("Network error"));
-    request.send(file);
-  });
-}
 
 function rejectionMessage({ file, errors }: FileRejection): string {
   if (errors.some((error) => error.code === "file-too-large")) {
@@ -116,7 +87,7 @@ export function PhotoImporter() {
         if ("error" in result) {
           update(id, { status: "error", error: result.error });
         } else {
-          update(id, { status: "done", thumbUrl: result.photo.thumbUrl });
+          update(id, { status: "done", photo: result.photo });
         }
       } catch {
         update(id, { status: "error", error: SEND_FAILED });
@@ -250,10 +221,10 @@ const STATUS_LABELS: Record<Exclude<Status, "error">, string> = {
 function ImportRow({ item }: { item: Item }) {
   return (
     <li className={styles.row} data-status={item.status}>
-      {item.thumbUrl ? (
+      {item.photo ? (
         <Image
           unoptimized
-          src={item.thumbUrl}
+          src={item.photo.thumbUrl}
           // The name is next to it: the image adds nothing for a screen reader.
           alt=""
           width={48}
@@ -270,7 +241,14 @@ function ImportRow({ item }: { item: Item }) {
         </span>
       )}
       <div className={styles.details}>
-        <span className={styles.name}>{item.name}</span>
+        {item.photo ? (
+          // The photo is ready: its page, to document it right away.
+          <Link href={`/photos/${item.photo.id}`} className={styles.name}>
+            {item.name}
+          </Link>
+        ) : (
+          <span className={styles.name}>{item.name}</span>
+        )}
         <span className={styles.meta}>
           {formatFileSize(item.size)} ·{" "}
           {item.status === "error" ? (

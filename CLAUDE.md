@@ -125,18 +125,24 @@ src/
 │       └── …                     logique pure du module si besoin (ex. places/usage.ts, people/format.ts,
 │                                 relationships/rules.ts et family.ts) ; places/options.ts + places/resolve.ts
 │                                 (lieu saisi → id, créé s'il est nouveau) servent à tout champ « lieu »,
-│                                 people/options.ts à tout champ « personne » ;
+│                                 people/options.ts à tout champ « personne », people/resolve.ts
+│                                 (fiche choisie ou créée sur place → id) ; people/score.ts et photos/score.ts :
+│                                 recalcul des scores dans une transaction ;
 │                                 tree/chart-data.ts : données de family-chart, personne par défaut, cartes ;
 │                                 chapters/order.ts : contrôle et numérotation d'un nouvel ordre ;
 │                                 photos/upload.ts : formats, taille max, clés R2 ; photos/import.ts : contrôle
-│                                 d'un original déposé, dérivés, ligne photos (partagé par l'action et le script)
+│                                 d'un original déposé (recto ou verso), dérivés, ligne photos (partagé par
+│                                 l'action et le script), effacement des fichiers ; photos/format.ts : libellé,
+│                                 texte du dialogue de suppression ; photos/send-file.ts : envoi côté navigateur ;
+│                                 appearances/ : qui est sur quelle photo (position, certitude)
 ├── components/
 │   ├── ui/                       composants de base : button, button-link, form-field, field, input, select,
 │   │                             textarea, radio-group, table, pagination, alert-dialog (Radix)…
 │   │                             chacun avec son .module.scss
 │   └── ...                       composants partagés : app-nav, page-header, page-loading, empty-state,
 │                                 delete-dialog, fuzzy-date-field (date floue guidée), suggestion-input
-│                                 (texte + suggestions), place-input (lieu)…
+│                                 (texte + suggestions), place-input (lieu), person-choice-fields
+│                                 (fiche existante ou nouvelle)…
 ├── testing/                      aides de test : images JPEG / PDF fabriquées (Vitest et global-setup e2e)
 ├── styles/                       Sass partagé, chargé par son nom (`@use "mixins" as *;`)
 │   ├── _tokens.scss              variables CSS du thème (couleurs clair/sombre, espacements, typo)
@@ -148,7 +154,7 @@ scripts/                          scripts en ligne de commande (tsx --conditions
                                   setup-storage.mts, import-photos.mts
 e2e/                              tests Playwright (+ comptes de test lecteur et super admin, créés par global-setup.ts ;
                                   locators.ts : visibleText() ; fichiers de test dans e2e/.fixtures, photos « e2e-… »
-                                  supprimées par global-teardown.ts)
+                                  supprimées avant (global-setup.ts) et après (global-teardown.ts) les tests)
 drizzle/                          migrations SQL générées (ne jamais modifier une migration déjà appliquée)
 docs/                             cahier des charges, décisions
 ```
@@ -227,7 +233,8 @@ docs/                             cahier des charges, décisions
 - **Champs** : `Field` pour un texte simple ; sinon `FormField` (libellé, aide, erreur, ARIA) autour d'un
   `Input`, `Select` (natif), `Textarea`. Date floue : `FuzzyDateField` + `readFuzzyDateForm()` +
   `optionalFuzzyDateSchema`. Lieu : `PlaceInput` + `listPlaceOptions()` + `resolvePlaceIds()` dans la transaction.
-  Personne : `SuggestionInput` + `listPersonOptions()` + `findPersonOption()`.
+  Personne : `SuggestionInput` + `listPersonOptions()` + `findPersonOption()` ; « fiche existante ou nouvelle
+  fiche » (lien familial, personne sur une photo) : `PersonChoiceFields` + `resolvePersonChoice()` dans la transaction.
 - **Identifiants HTML** : jamais dérivés du `name` d'un champ, mais générés par `useId()` (déjà fait dans
   `FormField`, `FuzzyDateField`, `SuggestionInput`, `RadioGroup`). Avec `cacheComponents`, Next.js garde les pages
   récemment visitées dans le DOM (masquées) : deux formulaires « firstName » peuvent coexister, et un `id` en double
@@ -244,7 +251,11 @@ docs/                             cahier des charges, décisions
 - **Unicité sans tenir compte des majuscules** : `uniqueIndex(…).on(sql\`lower(${table.title})\`)`, vérifiée
   aussi avant l'écriture pour un message clair, et `isUniqueViolation()` si la base refuse quand même.
 - Toute écriture qui touche une photo, une personne ou des `appearances` **recalcule `completionScore`**
-  (et `status` pour une personne) via `lib/completion.ts`, dans la même transaction.
+  (et `status` pour une personne) via `lib/completion.ts`, dans la même transaction : `refreshPhotoScore()` et
+  `refreshPersonScores()` relisent la base. Y compris par cascade : supprimer une fiche recalcule ses photos,
+  supprimer une photo recalcule les fiches qui y figuraient ou dont c'était le portrait.
+- Une photo apparaît dans presque toutes les pages (galerie, fiches, lieux, chapitres) : ses écritures font
+  `revalidatePath("/", "layout")`.
 
 ### Base de données
 - Le schéma Drizzle est la source unique de vérité. Types via `$inferSelect` / `$inferInsert`.
@@ -278,7 +289,12 @@ docs/                             cahier des charges, décisions
   (déclarés dans `serverExternalPackages` de `next.config.ts`).
 - Parcours d'un envoi : `requestPhotoUpload` (droits, zod, clé `originals/<uuid>`, URL signée) → `PUT` du navigateur
   → `completePhotoUpload` → `saveImportedPhoto()` : vérifie taille et signature du fichier (JPEG / PDF réel),
-  crée les dérivés, insère la ligne. Tout refus efface l'original.
+  crée les dérivés, insère la ligne. Tout refus efface l'original. Le verso suit le même parcours
+  (`requestBackUpload` → `completeBackUpload` → `saveBackScan()`) ; sa taille n'est pas stockée.
+- **Nom de fichier unique** (`photos_original_filename_unique`) : un second fichier du même nom est refusé, dès la
+  demande d'envoi (message clair) et par la base. Le script `photos:import` saute les noms déjà importés.
+- Fichiers d'une photo supprimée ou d'un verso remplacé : effacés **après** la transaction (`deleteScanFiles()`).
+  Un échec ne laisse que des fichiers inutilisés : il est journalisé, pas affiché.
 - L'URL signée d'envoi fixe **la taille et le type** (`signableHeaders: content-type`) : un autre fichier est refusé (403).
 - Les URLs de lecture sont signées pour 2 h avec une date de signature arrondie à l'heure : la même URL revient
   pendant une heure, et le navigateur garde l'image en cache.

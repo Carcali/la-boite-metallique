@@ -1,20 +1,23 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { db, type Transaction } from "@/db";
+import { appearances } from "@/db/schema/appearances";
 import { people } from "@/db/schema/people";
 import type { DeleteState } from "@/lib/action-state";
 import { computePersonCompletion, getPersonStatus } from "@/lib/completion";
 import { requireRole } from "@/lib/guards";
+import { refreshPhotoScore } from "@/lib/photos/score";
 import { resolvePlaceIds } from "@/lib/places/resolve";
 import { DELETER_ROLES, EDITOR_ROLES } from "@/lib/roles";
 import { idSchema } from "@/lib/validation";
 
 import { getPersonLinks } from "./queries";
+import { refreshPersonScores } from "./score";
 import {
   personSchema,
   readPersonForm,
@@ -144,20 +147,72 @@ export async function updatePerson(
 
 /**
  * Bound to the person's id in their page: deletePerson.bind(null, id).
- * Their appearances and family links are deleted with them (cascade).
+ * Their appearances and family links are deleted with them (cascade): the
+ * photos they were on lose an appearance, their scores are computed again.
  */
 export async function deletePerson(id: number): Promise<DeleteState> {
   await requireRole(...DELETER_ROLES);
 
   const personId = idSchema.parse(id);
-  const deleted = await db
-    .delete(people)
-    .where(eq(people.id, personId))
-    .returning({ id: people.id });
-  if (deleted.length === 0) {
+  const isDeleted = await db.transaction(async (tx) => {
+    const photosOfPerson = await tx
+      .select({ photoId: appearances.photoId })
+      .from(appearances)
+      .where(eq(appearances.personId, personId));
+    const deleted = await tx
+      .delete(people)
+      .where(eq(people.id, personId))
+      .returning({ id: people.id });
+    if (deleted.length === 0) return false;
+    for (const { photoId } of photosOfPerson) {
+      await refreshPhotoScore(tx, photoId);
+    }
+    return true;
+  });
+  if (!isDeleted) {
     return { error: PERSON_NOT_FOUND };
   }
 
   revalidatePeople(personId);
+  // The photos they were on: their scores and their list of people.
+  revalidatePath("/", "layout");
   redirect("/people");
+}
+
+export type PortraitState = { error?: string };
+
+/**
+ * Bound in the person's page: setPortrait.bind(null, personId, photoId).
+ * The portrait is chosen among the photos the person is identified on.
+ */
+export async function setPortrait(
+  personId: number,
+  photoId: number,
+): Promise<PortraitState> {
+  await requireRole(...EDITOR_ROLES);
+
+  const id = idSchema.parse(personId);
+  const photo = idSchema.parse(photoId);
+  const isSet = await db.transaction(async (tx) => {
+    const [appearance] = await tx
+      .select({ personId: appearances.personId })
+      .from(appearances)
+      .where(and(eq(appearances.personId, id), eq(appearances.photoId, photo)));
+    if (!appearance) return false;
+    await tx
+      .update(people)
+      .set({ portraitPhotoId: photo })
+      .where(eq(people.id, id));
+    await refreshPersonScores(tx, [id]);
+    return true;
+  });
+  if (!isSet) {
+    return {
+      error:
+        "Cette personne n’est plus identifiée sur cette photo : choisissez-en une autre.",
+    };
+  }
+
+  revalidatePeople(id);
+  return {};
 }

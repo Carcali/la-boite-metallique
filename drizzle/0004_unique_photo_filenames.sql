@@ -1,0 +1,1 @@
+ALTER TABLE "photos" ADD CONSTRAINT "photos_original_filename_unique" UNIQUE("original_filename");

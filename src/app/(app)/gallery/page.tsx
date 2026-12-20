@@ -1,6 +1,7 @@
 import { Upload } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
@@ -46,20 +47,25 @@ export default async function GalleryPage() {
       ) : (
         <ul className={styles.grid} aria-label="Dernières photos">
           {photos.map((photo, index) => (
-            <li key={photo.id} className={styles.tile}>
-              <Image
-                // Thumbnails are made at import (400 px WebP) and served by a
-                // signed URL: no Next.js optimisation on top.
-                unoptimized
-                // The first rows are on screen at once: no lazy loading for them.
-                loading={index < EAGER_THUMBNAILS ? "eager" : "lazy"}
-                src={photo.thumbUrl}
-                alt={photo.label}
-                width={photo.width}
-                height={photo.height}
-                className={styles.image}
-              />
-              <span className={styles.label}>{photo.label}</span>
+            <li key={photo.id}>
+              <Link href={`/photos/${photo.id}`} className={styles.tile}>
+                <Image
+                  // Thumbnails are made at import (400 px WebP) and served by a
+                  // signed URL: no Next.js optimisation on top.
+                  unoptimized
+                  // The first rows are on screen at once: no lazy loading for them.
+                  loading={index < EAGER_THUMBNAILS ? "eager" : "lazy"}
+                  src={photo.thumbUrl}
+                  alt={photo.label}
+                  width={photo.width}
+                  height={photo.height}
+                  className={styles.image}
+                />
+                {/* Already the image's alt text, which names the link. */}
+                <span className={styles.label} aria-hidden>
+                  {photo.label}
+                </span>
+              </Link>
             </li>
           ))}
         </ul>
