@@ -134,6 +134,8 @@ src/
 │                                 d'un original déposé (recto ou verso), dérivés, ligne photos (partagé par
 │                                 l'action et le script), effacement des fichiers ; photos/format.ts : libellé,
 │                                 texte du dialogue de suppression ; photos/send-file.ts : envoi côté navigateur ;
+│                                 photos/search-params.ts : filtres de la galerie (personnes, lieu, décennie,
+│                                 chapitre, à compléter), tri, page, bornes d'une décennie ;
 │                                 appearances/ : qui est sur quelle photo (position, certitude)
 ├── components/
 │   ├── ui/                       composants de base : button, button-link, form-field, field, input, select,
@@ -154,7 +156,8 @@ scripts/                          scripts en ligne de commande (tsx --conditions
                                   setup-storage.mts, import-photos.mts
 e2e/                              tests Playwright (+ comptes de test lecteur et super admin, créés par global-setup.ts ;
                                   locators.ts : visibleText() ; fichiers de test dans e2e/.fixtures, photos « e2e-… »
-                                  supprimées avant (global-setup.ts) et après (global-teardown.ts) les tests)
+                                  supprimées avant (global-setup.ts) et après (global-teardown.ts) les tests ;
+                                  gallery-data.mts : 49 photos préparées en base pour gallery.spec.ts)
 drizzle/                          migrations SQL générées (ne jamais modifier une migration déjà appliquée)
 docs/                             cahier des charges, décisions
 ```
@@ -241,6 +244,9 @@ docs/                             cahier des charges, décisions
   rattache un libellé au champ de l'autre page (nom accessible « Prénom Prénom », constaté).
 - **Tests e2e** : même raison, `getByText()` / `getByLabel()` voient aussi les pages masquées. Champs :
   `getByRole("textbox", { name })` ; textes : `visibleText(page, …)` (`e2e/locators.ts`).
+  Les tests tournent en parallèle sur la base de développement : noms uniques (suffixe `Date.now()`), et jamais
+  de chapitre créé hors de `chapters.spec.ts` (il réordonne tout le livre et vérifie des positions).
+  Des données nombreuses (pagination) se préparent par un script (`e2e/gallery-data.mts`), pas par les pages.
 - **Règle refusée dans une transaction** : lever une erreur (ex. `RuleViolation` dans `lib/relationships/actions.ts`)
   plutôt que `return`, pour annuler aussi ce qui a déjà été écrit (une fiche créée avec le lien).
 - **Réordonner** (modèle : `chapters`, avec dnd-kit) : poignée de glissement (souris, doigt, clavier) **et** boutons
@@ -315,6 +321,8 @@ docs/                             cahier des charges, décisions
   Le thème suit le système ; `data-theme="light" | "dark"` sur `<html>` force l'un ou l'autre.
 - Composants interactifs (dialogue, menu, liste déroulante, onglets…) : primitives Radix, stylées en Sass
   (états via les attributs `data-state`, `data-disabled`…), plutôt que de recoder le comportement.
+- CSS fourni par une bibliothèque (react-photo-album, yet-another-react-lightbox) : importé dans le composant
+  client qui l'utilise (`import "yet-another-react-lightbox/styles.css"`), pas dans `globals.scss`.
 - Classes d'une bibliothèque (ex. family-chart) dans un CSS Module : `:global(.classe)` sur chaque sélecteur.
   Turbopack refuse la forme bloc `:global { … }` (« Ambiguous CSS module class »).
 - Une bibliothèque qui écrit du HTML (`innerHTML`, ex. les cartes de family-chart) ne reçoit que du texte

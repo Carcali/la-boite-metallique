@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   describePhotoDeletion,
+  fitWithin,
   formatAddedBy,
   getPhotoLabel,
   joinNames,
@@ -65,5 +66,16 @@ describe("describePhotoDeletion", () => {
     ).toBe(
       `${files} Les 3 personnes identifiées seront retirées de la photo ; leurs fiches sont conservées. Les fiches de Jeanne et Pierre perdent leur portrait.`,
     );
+  });
+});
+
+describe("fitWithin", () => {
+  it("shrinks the longest side to the limit", () => {
+    expect(fitWithin(4000, 3000, 1600)).toEqual({ width: 1600, height: 1200 });
+    expect(fitWithin(2000, 3000, 1600)).toEqual({ width: 1067, height: 1600 });
+  });
+
+  it("never enlarges a small image", () => {
+    expect(fitWithin(800, 600, 1600)).toEqual({ width: 800, height: 600 });
   });
 });

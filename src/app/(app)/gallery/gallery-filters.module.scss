@@ -1,0 +1,143 @@
+@use "mixins" as *;
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  align-items: flex-start;
+}
+
+.personForm {
+  display: flex;
+  flex: 1 1 18rem;
+  gap: var(--space-2);
+  align-items: flex-start;
+  max-width: 32rem;
+
+  > :first-child {
+    flex: 1;
+  }
+}
+
+// Level with the field (below its label).
+.addButton {
+  margin-top: 1.75rem;
+}
+
+.chosen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.chosenLabel {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+// Like the label of FormField (the person field).
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  background-color: var(--color-muted);
+  border-radius: var(--radius-full);
+}
+
+.chipButton {
+  display: inline-flex;
+  padding: var(--space-1);
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-full);
+
+  &:hover {
+    color: var(--color-foreground);
+    background-color: var(--color-background);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// Two columns on a phone; on a wider screen, one line, each list as wide
+// as its longest option.
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-items: end;
+
+  @include up(md) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+
+  select {
+    width: 100%;
+
+    @include up(md) {
+      width: auto;
+      max-width: 18rem;
+    }
+  }
+}
+
+.checkbox {
+  display: flex;
+  min-height: 2.5rem;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--text-sm);
+
+  input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--color-primary);
+  }
+
+  input:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.pending {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}

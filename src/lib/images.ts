@@ -4,11 +4,10 @@
 
 import sharp from "sharp";
 
-import type { StoredExtension } from "./photos/upload";
+import { THUMB_SIZE, WEB_SIZE, type StoredExtension } from "./photos/upload";
 
-/** Longest side of the thumbnail (grid) and of the web image (viewer). */
-export const THUMB_SIZE = 400;
-export const WEB_SIZE = 1600;
+export { THUMB_SIZE, WEB_SIZE };
+
 /** Longest side of a PDF page once rendered, before resizing. */
 const PDF_RENDER_SIZE = 3000;
 

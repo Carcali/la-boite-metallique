@@ -78,7 +78,8 @@ test("import scans, then see them in the gallery", async ({
   await page
     .getByRole("link", { name: "Voir les photos dans la galerie" })
     .click();
-  await expect(page).toHaveURL("/gallery");
+  // Latest imported first: undated scans would come last in date order.
+  await expect(page).toHaveURL("/gallery?sort=recent");
   for (const name of [FIXTURES.jpeg, FIXTURES.pdf]) {
     await expect(page.getByRole("img", { name }).first()).toBeVisible();
     await expect.poll(() => isLoaded(page, name)).toBe(true);
@@ -88,7 +89,7 @@ test("import scans, then see them in the gallery", async ({
   const viewerContext = await browser.newContext();
   const viewerPage = await viewerContext.newPage();
   await signIn(viewerPage, TEST_ACCOUNTS.viewer);
-  await viewerPage.goto("/gallery");
+  await viewerPage.goto("/gallery?sort=recent");
   await expect(
     viewerPage.getByRole("img", { name: FIXTURES.jpeg }).first(),
   ).toBeVisible();

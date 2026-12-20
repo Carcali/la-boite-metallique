@@ -58,3 +58,19 @@ export function describePhotoDeletion({
   }
   return sentences.join(" ");
 }
+
+/**
+ * Size of an image shrunk to fit a square of `max` pixels, never enlarged:
+ * the derived images' size (sharp's fit "inside"), computed from the original's.
+ */
+export function fitWithin(
+  width: number,
+  height: number,
+  max: number,
+): { width: number; height: number } {
+  const scale = Math.min(1, max / Math.max(width, height));
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}

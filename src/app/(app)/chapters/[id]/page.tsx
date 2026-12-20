@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Images, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -12,6 +12,7 @@ import {
   getChapterPosition,
 } from "@/lib/chapters/queries";
 import { requireUser } from "@/lib/guards";
+import { serializeGallerySearchParams } from "@/lib/photos/search-params";
 import { canDelete, canEdit } from "@/lib/roles";
 import { parseId } from "@/lib/validation";
 
@@ -50,6 +51,17 @@ export default async function ChapterPage({
         back={{ href: "/chapters", label: "Tous les chapitres" }}
         actions={
           <>
+            {photoCount > 0 && (
+              <ButtonLink
+                href={serializeGallerySearchParams("/gallery", {
+                  chapter: chapter.id,
+                })}
+                variant="secondary"
+              >
+                <Images aria-hidden size={16} />
+                Voir les photos
+              </ButtonLink>
+            )}
             {canEdit(user.role) && (
               <ButtonLink
                 href={`/chapters/${chapter.id}/edit`}
