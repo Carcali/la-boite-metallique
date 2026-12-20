@@ -239,6 +239,12 @@ Les routes sont en anglais ; les libellés affichés sont en français.
 - Filtres combinables dans l'URL : `person`, `place`, `decade`, `chapter`, `incomplete`.
 - « Photos où X et Y apparaissent ensemble ».
 - Ajout par glisser-déposer, upload multiple direct vers R2, génération des miniatures.
+  Formats acceptés : JPEG et PDF (une photo par PDF), 25 Mo au plus par fichier ; un faux JPEG ou un fichier abîmé
+  est refusé avec un message clair. Page `/photos/import`, réservée aux éditeurs.
+- Import d'un dossier entier en ligne de commande (`pnpm photos:import`), avec simulation (`--dry-run`) ;
+  un fichier dont le nom est déjà importé est sauté, ce qui permet de relancer l'import après une interruption.
+- Première version de `/gallery` (étape « Stockage ») : les 60 dernières photos importées, en vignettes.
+  La grille justifiée, les filtres et la visionneuse arrivent avec l'étape « photos ».
 - Fiche photo : recto/verso, tous les champs, liste des personnes avec position et certitude.
 - **Édition par lots** : sélectionner plusieurs photos et leur appliquer un lieu, une date ou un chapitre.
 - **Mode « file à compléter »** (`/photos/review`) : enchaîner les photos incomplètes une par une pour une saisie rapide.
@@ -321,7 +327,7 @@ Les routes sont en anglais ; les libellés affichés sont en français.
 |---|---|---|
 | Vercel Hobby | Hébergement de l'app (usage personnel, non commercial) | 0 € |
 | Neon Free | PostgreSQL (1 Go, mise en veille automatique) | 0 € |
-| Cloudflare R2 | Photos, miniatures, sauvegardes (10 Go gratuits, sortie gratuite) | 0 € |
+| Cloudflare R2 | Photos, miniatures, sauvegardes (10 Go gratuits, sortie gratuite) ; en développement, RustFS dans Docker (même API S3, hors ligne) | 0 € |
 | SMTP OVH | E-mails (boîte existante) | 0 € |
 | GitHub + Actions | Code, CI/CD, sauvegardes | 0 € |
 | Sentry | Suivi d'erreurs (offre gratuite) | 0 € |

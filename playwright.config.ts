@@ -4,8 +4,10 @@ const BASE_URL = "http://localhost:3000";
 
 export default defineConfig({
   testDir: "./e2e",
-  // Creates the test account in the development database (needs pnpm db:up).
+  // Test accounts, storage bucket and synthetic scans (needs pnpm db:up).
   globalSetup: "./e2e/global-setup.ts",
+  // Deletes the photos imported by the tests.
+  globalTeardown: "./e2e/global-teardown.ts",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: "list",
