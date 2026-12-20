@@ -2,6 +2,9 @@
 
 .header {
   display: flex;
+  // body is a full-height flex column: on a long page the header would shrink
+  // to its min-height and the wrapped navigation would spill over the content.
+  flex-shrink: 0;
   flex-wrap: wrap;
   gap: var(--space-4);
   align-items: center;

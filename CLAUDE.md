@@ -59,13 +59,15 @@ pnpm format         # Prettier (format:check pour vérifier sans modifier)
 pnpm typecheck      # next typegen + tsc --noEmit
 pnpm test           # Vitest
 pnpm test:e2e       # Playwright
-pnpm db:up          # démarre PostgreSQL dans Docker (port 5434), à lancer avant pnpm dev
-pnpm db:down        # arrête le conteneur (les données sont conservées)
+pnpm db:up          # démarre PostgreSQL (port 5434) et RustFS (stockage S3, port 9010) dans Docker, avant pnpm dev
+pnpm db:down        # arrête les conteneurs (les données sont conservées)
 pnpm db:generate    # drizzle-kit generate (crée une migration SQL à partir du schéma)
 pnpm db:migrate     # drizzle-kit migrate (applique les migrations)
 pnpm db:studio      # drizzle-kit studio (explorer la base)
 pnpm auth:create-admin  # crée un compte super admin (pas d'inscription publique)
 pnpm auth:create-user   # crée un compte (--role, --email, --name, --password, --if-missing)
+pnpm storage:setup      # crée le bucket s'il manque + règle CORS (envois depuis BETTER_AUTH_URL)
+pnpm photos:import      # importe un dossier de scans : "<dossier>" --email <compte> [--dry-run]
 ```
 
 Avant de considérer une tâche terminée : `pnpm typecheck && pnpm lint && pnpm test` doivent passer.
@@ -110,7 +112,8 @@ src/
 │   ├── labels.ts                 libellés proposés dans un champ (lieu, personne) : uniques, retrouvés à la saisie
 │   ├── rate-limit.ts             limiteur d'échecs en mémoire (connexion)
 │   ├── session/                  connexion / déconnexion : validation.ts, actions.ts
-│   ├── storage.ts                R2 : URLs signées, miniatures
+│   ├── storage.ts                stockage S3 (R2 / RustFS) : URLs signées d'envoi et de lecture, lecture, écriture
+│   ├── images.ts                 miniatures et taille web (sharp), PDF rendu avec pdfjs-dist + @napi-rs/canvas
 │   ├── dates.ts                  dates floues (formatFuzzyDate, schémas zod, lecture du formulaire guidé)
 │   ├── completion.ts             calcul de completion_score
 │   ├── mail.ts                   envoi d'e-mails
@@ -124,7 +127,9 @@ src/
 │                                 (lieu saisi → id, créé s'il est nouveau) servent à tout champ « lieu »,
 │                                 people/options.ts à tout champ « personne » ;
 │                                 tree/chart-data.ts : données de family-chart, personne par défaut, cartes ;
-│                                 chapters/order.ts : contrôle et numérotation d'un nouvel ordre
+│                                 chapters/order.ts : contrôle et numérotation d'un nouvel ordre ;
+│                                 photos/upload.ts : formats, taille max, clés R2 ; photos/import.ts : contrôle
+│                                 d'un original déposé, dérivés, ligne photos (partagé par l'action et le script)
 ├── components/
 │   ├── ui/                       composants de base : button, button-link, form-field, field, input, select,
 │   │                             textarea, radio-group, table, pagination, alert-dialog (Radix)…
@@ -132,15 +137,18 @@ src/
 │   └── ...                       composants partagés : app-nav, page-header, page-loading, empty-state,
 │                                 delete-dialog, fuzzy-date-field (date floue guidée), suggestion-input
 │                                 (texte + suggestions), place-input (lieu)…
+├── testing/                      aides de test : images JPEG / PDF fabriquées (Vitest et global-setup e2e)
 ├── styles/                       Sass partagé, chargé par son nom (`@use "mixins" as *;`)
 │   ├── _tokens.scss              variables CSS du thème (couleurs clair/sombre, espacements, typo)
 │   ├── _mixins.scss              points de rupture, anneau de focus, visually-hidden
 │   └── _reset.scss               reset CSS
 └── emails/                       modèles React Email
-compose.yaml                      PostgreSQL de développement (Docker)
-scripts/                          scripts en ligne de commande (tsx), ex. create-user.mts
+compose.yaml                      services de développement (Docker) : PostgreSQL, RustFS
+scripts/                          scripts en ligne de commande (tsx --conditions=react-server), ex. create-user.mts,
+                                  setup-storage.mts, import-photos.mts
 e2e/                              tests Playwright (+ comptes de test lecteur et super admin, créés par global-setup.ts ;
-                                  locators.ts : visibleText())
+                                  locators.ts : visibleText() ; fichiers de test dans e2e/.fixtures, photos « e2e-… »
+                                  supprimées par global-teardown.ts)
 drizzle/                          migrations SQL générées (ne jamais modifier une migration déjà appliquée)
 docs/                             cahier des charges, décisions
 ```
@@ -265,6 +273,21 @@ docs/                             cahier des charges, décisions
   et `web/<uuid>.webp` (1600 px).
 - Upload direct navigateur → R2 par URL signée (contourne la limite de taille de Vercel).
 - `width` et `height` sont lues avec sharp à l'upload et stockées en base (nécessaires à la grille).
+- Formats acceptés : **JPEG et PDF** (une photo par PDF : seule la page 1 est rendue), **25 Mo** au plus
+  (`lib/photos/upload.ts`). sharp ne lit pas les PDF : `lib/images.ts` rend la page avec pdfjs-dist + @napi-rs/canvas
+  (déclarés dans `serverExternalPackages` de `next.config.ts`).
+- Parcours d'un envoi : `requestPhotoUpload` (droits, zod, clé `originals/<uuid>`, URL signée) → `PUT` du navigateur
+  → `completePhotoUpload` → `saveImportedPhoto()` : vérifie taille et signature du fichier (JPEG / PDF réel),
+  crée les dérivés, insère la ligne. Tout refus efface l'original.
+- L'URL signée d'envoi fixe **la taille et le type** (`signableHeaders: content-type`) : un autre fichier est refusé (403).
+- Les URLs de lecture sont signées pour 2 h avec une date de signature arrondie à l'heure : la même URL revient
+  pendant une heure, et le navigateur garde l'image en cache.
+- Client S3 (`lib/storage.ts`) : `forcePathStyle`, sommes de contrôle `WHEN_REQUIRED` (sinon RustFS répond
+  `BadDigest`), région `R2_REGION` (`us-east-1` pour RustFS, `auto` pour R2). La configuration est lue au premier
+  usage : le build n'a pas besoin des variables `R2_*`.
+- En développement, **RustFS** (Docker) remplace R2 : même API S3, seules les variables changent.
+  MinIO n'est plus distribué en images Docker (dépôt archivé en 2026).
+- **Jamais de vraies photos dans le dépôt** : les tests fabriquent leurs images (`src/testing/images.ts`).
 
 ### UI
 - Textes de l'interface **en français**.
@@ -297,7 +320,8 @@ POSTGRES_DB=
 DATABASE_URL=           # postgres://<user>:<password>@localhost:5434/<db> en développement
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=
-R2_ACCOUNT_ID=
+R2_ENDPOINT=            # http://127.0.0.1:9010 (RustFS) en développement, https://<account_id>.r2.cloudflarestorage.com en production
+R2_REGION=              # us-east-1 (RustFS) en développement, auto en production
 R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
 R2_BUCKET=

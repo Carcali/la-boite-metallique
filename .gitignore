@@ -44,3 +44,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# synthetic scans made by the end-to-end tests
+/e2e/.fixtures/
