@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "chapters_title_unique" ON "chapters" USING btree (lower("title"));
