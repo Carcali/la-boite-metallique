@@ -142,7 +142,7 @@ Schéma illustré (MCD et passage aux tables) : [mcd.md](mcd.md).
 | Champ | Type | Notes |
 |---|---|---|
 | id | integer (identity) | auto-incrémenté |
-| title | text | obligatoire |
+| title | text | obligatoire, **unique** sans tenir compte des majuscules (index unique sur `lower(title)`) |
 | sort_order | integer | ordre dans le livre, réordonnable par glisser-déposer (`order` est un mot réservé SQL) |
 | description | text | |
 
@@ -260,8 +260,16 @@ Les routes sont en anglais ; les libellés affichés sont en français.
   la suppression d'une fiche reste réservée au super admin.
 
 ### Lieux, Chapitres — `/places`, `/chapters`
-- BREAD simple. Chapitres réordonnables par glisser-déposer (`sort_order`).
+- BREAD simple.
 - **`places` est le module de référence** pour tous les BREAD (voir `CLAUDE.md`).
+- Chapitres : la liste est le chemin de fer du livre, dans l'ordre, sans pagination ni recherche
+  (quelques dizaines de chapitres au plus). Chaque ligne : numéro, titre, début de la description, nombre de photos.
+- Deux chapitres ne portent pas le même titre (majuscules et espaces ignorés) : on réutilise le chapitre existant.
+- Un nouveau chapitre se place à la fin du livre.
+- Réordonner (éditeurs) : glisser-déposer par la poignée (souris, doigt ou clavier), ou boutons « Monter / Descendre ».
+  L'ordre est enregistré aussitôt. Si quelqu'un d'autre a modifié les chapitres entre-temps, le déplacement est refusé
+  (il annulerait l'autre) et la liste à jour s'affiche.
+- Supprimer un chapitre : ses photos repassent « sans chapitre », le dialogue le précise.
 
 ### Arbre généalogique — `/tree`
 - Affichage interactif (family-chart) construit à partir de `people` et `relationships`.

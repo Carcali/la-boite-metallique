@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/people", label: "Personnes" },
   { href: "/tree", label: "Arbre" },
   { href: "/places", label: "Lieux" },
+  { href: "/chapters", label: "Chapitres" },
 ] as const;
 
 // Main navigation. A client component only to highlight the current section.

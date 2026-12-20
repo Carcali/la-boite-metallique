@@ -1,0 +1,136 @@
+@use "mixins" as *;
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.help {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 56rem;
+  padding: 0;
+  list-style: none;
+}
+
+// handle | number | title and description | photos | arrows
+.row {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  &[data-dragging] {
+    z-index: 1;
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.handle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2.5rem;
+  color: var(--color-muted-foreground);
+  // The finger drags the row instead of scrolling the page.
+  touch-action: none;
+  cursor: grab;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+
+  &:hover {
+    color: var(--color-foreground);
+    background-color: var(--color-muted);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  [data-dragging] & {
+    cursor: grabbing;
+  }
+}
+
+.position {
+  flex-shrink: 0;
+  min-width: 2ch;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-muted-foreground);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+// One line in the list: the whole text is on the chapter's page.
+.description {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photoCount {
+  display: none;
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+
+  @include up(sm) {
+    display: inline;
+  }
+}
+
+.moveButtons {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+.moveButton {
+  padding-inline: var(--space-2);
+
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+.status {
+  min-height: calc(var(--text-sm) * var(--leading-normal));
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+.statusError {
+  font-size: var(--text-sm);
+  color: var(--color-destructive);
+}

@@ -123,7 +123,8 @@ src/
 │                                 relationships/rules.ts et family.ts) ; places/options.ts + places/resolve.ts
 │                                 (lieu saisi → id, créé s'il est nouveau) servent à tout champ « lieu »,
 │                                 people/options.ts à tout champ « personne » ;
-│                                 tree/chart-data.ts : données de family-chart, personne par défaut, cartes
+│                                 tree/chart-data.ts : données de family-chart, personne par défaut, cartes ;
+│                                 chapters/order.ts : contrôle et numérotation d'un nouvel ordre
 ├── components/
 │   ├── ui/                       composants de base : button, button-link, form-field, field, input, select,
 │   │                             textarea, radio-group, table, pagination, alert-dialog (Radix)…
@@ -227,6 +228,13 @@ docs/                             cahier des charges, décisions
   `getByRole("textbox", { name })` ; textes : `visibleText(page, …)` (`e2e/locators.ts`).
 - **Règle refusée dans une transaction** : lever une erreur (ex. `RuleViolation` dans `lib/relationships/actions.ts`)
   plutôt que `return`, pour annuler aussi ce qui a déjà été écrit (une fiche créée avec le lien).
+- **Réordonner** (modèle : `chapters`, avec dnd-kit) : poignée de glissement (souris, doigt, clavier) **et** boutons
+  « Monter / Descendre » ; annonces des lecteurs d'écran en français. Le nouvel ordre s'affiche aussitôt et
+  l'action reçoit l'ordre affiché avant le déplacement **et** le nouveau : elle verrouille les lignes (`FOR UPDATE`)
+  et refuse si l'ordre en base a changé (sinon elle effacerait sans le dire le déplacement d'un autre).
+  En test e2e, attendre l'annonce « saisi » avant les flèches (dnd-kit écoute le clavier juste après).
+- **Unicité sans tenir compte des majuscules** : `uniqueIndex(…).on(sql\`lower(${table.title})\`)`, vérifiée
+  aussi avant l'écriture pour un message clair, et `isUniqueViolation()` si la base refuse quand même.
 - Toute écriture qui touche une photo, une personne ou des `appearances` **recalcule `completionScore`**
   (et `status` pour une personne) via `lib/completion.ts`, dans la même transaction.
 
