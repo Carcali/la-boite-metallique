@@ -1,7 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
-import { Toggle } from "radix-ui";
+import { Moon, Sun, type LucideIcon } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
 import {
@@ -60,26 +59,37 @@ function chooseTheme(theme: Theme) {
   }
 }
 
-// Light / dark switch of the top bar. Pressed = dark theme.
+const THEME_LABELS: Record<Theme, string> = {
+  light: "Lumière claire",
+  dark: "Lumière sombre",
+};
+
+const THEME_ICONS: Record<Theme, LucideIcon> = { light: Sun, dark: Moon };
+
+// Light / dark switch of the top bar. It shows the current theme ("Lumière
+// claire"); a click switches to the other. The visible text changes with the
+// theme, so it is a plain button, not a toggle (aria-pressed): its accessible
+// name says both the current theme and what a click does.
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const isDark = theme === "dark";
+  // Unknown on the server: laid out as the light theme, but hidden (no wrong
+  // label shown, and no jump of the top bar once known).
+  const shown = theme ?? "light";
+  const other: Theme = shown === "dark" ? "light" : "dark";
+  const Icon = THEME_ICONS[shown];
 
   return (
-    <Toggle.Root
-      pressed={isDark}
-      onPressedChange={(pressed) => chooseTheme(pressed ? "dark" : "light")}
-      aria-label="Mode sombre"
-      title={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
+    <button
+      type="button"
+      onClick={() => chooseTheme(other)}
       className={styles.toggle}
+      data-pending={theme === null || undefined}
     >
-      {/* No icon until the theme is known, rather than a wrong one. */}
-      {theme !== null &&
-        (isDark ? (
-          <Sun aria-hidden size={18} />
-        ) : (
-          <Moon aria-hidden size={18} />
-        ))}
-    </Toggle.Root>
+      <Icon aria-hidden size={16} />
+      {THEME_LABELS[shown]}
+      <span className={styles.visuallyHidden}>
+        , passer en {THEME_LABELS[other].toLocaleLowerCase("fr")}
+      </span>
+    </button>
   );
 }

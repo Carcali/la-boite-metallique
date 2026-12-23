@@ -21,7 +21,7 @@ Toutes les couleurs sont déclarées dans `styles/_tokens.scss` avec `light-dark
 | `--color-bg` | `#F3F5F8` | `#15191F` | fond de page |
 | `--color-sidebar` | `#E7ECF1` | `#1A2028` | barre latérale, panneau de la page de connexion |
 | `--color-surface` | `#FFFFFF` | `#1F262F` | cartes, fenêtres, barre du haut, champs |
-| `--color-text` | `#1F2933` | `#E7EBF0` | texte principal |
+| `--color-text` | `#243447` | `#E7EBF0` | texte principal (bleu nuit plutôt que presque noir) |
 | `--color-text-muted` | `#5B6776` | `#9AA6B3` | texte secondaire, aides, libellés de colonnes |
 | `--color-border` | `#DCE2E9` | `#2D3641` | bord des cartes, séparateurs |
 | `--color-field-border` | `#7F8A96` | `#6B7784` | contour des champs (≥ 3:1) |
@@ -38,7 +38,7 @@ Toutes les couleurs sont déclarées dans `styles/_tokens.scss` avec `light-dark
 | `--color-danger` / `-soft` | `#9A3B52` / `#F7E3E8` | `#F0A9B7` / `#3A2228` | erreurs de saisie, compte désactivé, suppression |
 | `--color-photo-placeholder` | `#D5DCE4` | `#2B333D` | emplacement d'une photo en cours de chargement |
 
-- Contrastes vérifiés (AA) dans les deux modes : texte ≥ 12:1, texte secondaire ≥ 4,8:1, couleur principale ≥ 5,7:1,
+- Contrastes vérifiés (AA) dans les deux modes : texte ≥ 10:1, texte secondaire ≥ 4,8:1, couleur principale ≥ 5,7:1,
   texte des pastilles sur leur fond ≥ 5,3:1, contour des champs ≥ 3:1.
 - La glace sert de surbrillance, jamais de couleur d'action : un seul bouton principal par écran, en gris bleu.
 - Un bloc en `--color-accent` a toujours son contour `--color-accent-border` (contraste du contour ≥ 2,4:1 avec le fond).
