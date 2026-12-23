@@ -4,3 +4,5 @@ playwright-report/
 test-results/
 # Docs are written by hand: keep their layout as is.
 *.md
+# Design mockups, exported by the design tool: kept as delivered.
+docs/design/mockups/
