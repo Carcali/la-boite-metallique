@@ -41,13 +41,13 @@
 }
 
 .chosenLabel {
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }
 
 // Like the label of FormField (the person field).
 .label {
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: var(--weight-medium);
 }
 
@@ -64,23 +64,23 @@
   gap: var(--space-1);
   align-items: center;
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-  font-size: var(--text-sm);
-  background-color: var(--color-muted);
+  font-size: var(--text-md);
+  background-color: var(--color-primary-soft);
   border-radius: var(--radius-full);
 }
 
 .chipButton {
   display: inline-flex;
   padding: var(--space-1);
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
   cursor: pointer;
   background: none;
   border: 0;
   border-radius: var(--radius-full);
 
   &:hover {
-    color: var(--color-foreground);
-    background-color: var(--color-background);
+    color: var(--color-text);
+    background-color: var(--color-bg);
   }
 
   &:focus-visible {
@@ -123,7 +123,7 @@
   min-height: 2.5rem;
   gap: var(--space-2);
   align-items: center;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
 
   input {
     width: 1rem;
@@ -137,7 +137,7 @@
 }
 
 .pending {
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
   white-space: nowrap;
 }

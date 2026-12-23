@@ -20,11 +20,11 @@
 
 .status,
 .hint {
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }
 
 .error {
-  font-size: var(--text-sm);
-  color: var(--color-destructive);
+  font-size: var(--text-md);
+  color: var(--color-danger);
 }

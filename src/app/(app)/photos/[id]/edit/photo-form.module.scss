@@ -7,13 +7,9 @@
 
 .formError {
   padding: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--color-destructive);
-  background-color: color-mix(
-    in oklch,
-    var(--color-destructive),
-    transparent 90%
-  );
+  font-size: var(--text-md);
+  color: var(--color-danger);
+  background-color: color-mix(in oklch, var(--color-danger), transparent 90%);
   border-radius: var(--radius-md);
 }
 

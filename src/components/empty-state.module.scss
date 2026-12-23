@@ -5,7 +5,7 @@
   align-items: center;
   padding: var(--space-12) var(--space-6);
   text-align: center;
-  border: 1px dashed var(--color-input);
+  border: 1px dashed var(--color-field-border);
   border-radius: var(--radius-lg);
 }
 
@@ -15,6 +15,6 @@
 
 .description {
   max-width: 32rem;
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }

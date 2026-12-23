@@ -65,7 +65,9 @@ test.describe("authentication", () => {
     ).toBeVisible();
     await expect(page.getByText(TEST_ACCOUNT.name)).toBeVisible();
 
-    await page.getByRole("button", { name: "Se déconnecter" }).click();
+    // "Se déconnecter" is in the account menu, opened by the name's button.
+    await page.getByRole("button", { name: TEST_ACCOUNT.name }).click();
+    await page.getByRole("menuitem", { name: "Se déconnecter" }).click();
     await expect(page).toHaveURL("/login");
 
     // The session is gone: the dashboard is protected again.

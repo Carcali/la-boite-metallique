@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.scss";
 
-// next/font self-hosts the fonts and exposes them as CSS variables,
-// used by --font-body and --font-code in src/styles/_tokens.scss.
-const geistSans = Geist({
-  variable: "--font-sans",
+// next/font self-hosts the fonts at build time (no request to Google from the
+// browser) and exposes them as CSS variables, used by --font-display and
+// --font-ui in src/styles/_tokens.scss.
+const displayFont = Cormorant_Garamond({
+  variable: "--font-display-family",
   subsets: ["latin"],
+  weight: "500",
+  style: ["normal", "italic"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-mono",
+const uiFont = Inter({
+  variable: "--font-ui-family",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -27,7 +31,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="fr" className={`${displayFont.variable} ${uiFont.variable}`}>
       <body>
         {/* Lets client components read and update the URL's search params (nuqs). */}
         <NuqsAdapter>{children}</NuqsAdapter>

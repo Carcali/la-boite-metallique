@@ -431,3 +431,16 @@ export async function listImportedFilenames(
     .where(inArray(photos.originalFilename, filenames));
   return new Set(rows.map((row) => row.originalFilename));
 }
+
+/**
+ * Photos still to complete (completion below 100 %): the count shown next to
+ * "File à compléter" in the sidebar. Same rule as the gallery's `incomplete`
+ * filter.
+ */
+export async function countIncompletePhotos(): Promise<number> {
+  const [row] = await db
+    .select({ value: count() })
+    .from(photos)
+    .where(lt(photos.completionScore, 100));
+  return row?.value ?? 0;
+}

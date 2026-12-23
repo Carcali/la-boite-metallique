@@ -20,22 +20,22 @@
     background-color var(--duration-fast);
 
   &[data-active] {
-    background-color: var(--color-muted);
-    border-color: var(--color-foreground);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent-border);
   }
 }
 
 .dropIcon {
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
 }
 
 .dropText {
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
 }
 
 .summary {
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }
 
 .list {
@@ -71,11 +71,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-muted-foreground);
-  background-color: var(--color-muted);
+  color: var(--color-text-muted);
+  background-color: var(--color-photo-placeholder);
 
   [data-status="error"] & {
-    color: var(--color-destructive);
+    color: var(--color-danger);
   }
 }
 
@@ -96,12 +96,12 @@
 }
 
 .meta {
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }
 
 .error {
-  color: var(--color-destructive);
+  color: var(--color-danger);
 }
 
 .progress {

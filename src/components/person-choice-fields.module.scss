@@ -11,13 +11,13 @@
 
 .legend {
   padding-inline: var(--space-2);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
 }
 
 .help {
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }
 
 .row {

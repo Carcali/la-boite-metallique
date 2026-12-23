@@ -141,14 +141,16 @@ src/
 │   ├── ui/                       composants de base : button, button-link, form-field, field, input, select,
 │   │                             textarea, radio-group, table, pagination, alert-dialog (Radix)…
 │   │                             chacun avec son .module.scss
-│   └── ...                       composants partagés : app-nav, page-header, page-loading, empty-state,
-│                                 delete-dialog, fuzzy-date-field (date floue guidée), suggestion-input
+│   └── ...                       composants partagés : app-sidebar + sidebar-nav (barre latérale, entrées
+│                                 et groupes), top-bar (recherche, user-menu + account-menu), page-header,
+│                                 page-loading, empty-state, delete-dialog, fuzzy-date-field (date floue guidée), suggestion-input
 │                                 (texte + suggestions), place-input (lieu), person-choice-fields
 │                                 (fiche existante ou nouvelle)…
 ├── testing/                      aides de test : images JPEG / PDF fabriquées (Vitest et global-setup e2e)
 ├── styles/                       Sass partagé, chargé par son nom (`@use "mixins" as *;`)
-│   ├── _tokens.scss              variables CSS du thème (couleurs clair/sombre, espacements, typo)
-│   ├── _mixins.scss              points de rupture, anneau de focus, visually-hidden
+│   ├── _tokens.scss              variables CSS du thème, noms de la charte (docs/design/charte-graphique.md) :
+│   │                             couleurs clair/sombre, espacements, typo, rayons, gabarit
+│   ├── _mixins.scss              points de rupture, anneau de focus, display-font (serif), visually-hidden
 │   └── _reset.scss               reset CSS
 └── emails/                       modèles React Email
 compose.yaml                      services de développement (Docker) : PostgreSQL, RustFS

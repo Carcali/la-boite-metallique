@@ -24,8 +24,8 @@
 }
 
 .currentLabel {
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }
 
 .currentName {
@@ -35,7 +35,7 @@
 
 .currentDates {
   font-weight: var(--weight-normal);
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
 }
 
 .search {
@@ -52,12 +52,12 @@
 
 // Aligned with the input, under its label.
 .searchButton {
-  margin-top: calc(var(--text-sm) * var(--leading-normal) + var(--space-2));
+  margin-top: calc(var(--text-md) * var(--leading-normal) + var(--space-2));
 }
 
 .help {
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }
 
 // --- Chart ----------------------------------------------------------------------
@@ -69,13 +69,13 @@
   --male-color: var(--color-tree-male);
   --genderless-color: var(--color-tree-unknown);
   --background-color: var(--color-surface);
-  --text-color: var(--color-foreground);
+  --text-color: var(--color-text);
 
   position: relative;
   height: min(70vh, 48rem);
   min-height: 24rem;
   overflow: hidden;
-  font-family: var(--font-body);
+  font-family: var(--font-ui);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -93,7 +93,7 @@
   }
 
   :global(div.card-main .card-inner) {
-    outline: 3px solid var(--color-foreground);
+    outline: 3px solid var(--color-text);
     box-shadow: var(--shadow-md);
   }
 
@@ -123,7 +123,7 @@
   min-height: 4.5rem;
   padding: var(--space-2) var(--space-3);
   font: inherit;
-  color: var(--color-foreground);
+  color: var(--color-text);
   text-align: center;
   cursor: pointer;
   border: 0;
@@ -135,12 +135,12 @@
 }
 
 .chart :global(.tree-card-name) {
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
 }
 
 .chart :global(.tree-card-dates) {
   font-size: var(--text-xs);
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
 }
