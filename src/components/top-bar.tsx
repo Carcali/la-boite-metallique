@@ -1,12 +1,13 @@
 import { Search } from "lucide-react";
 import { Suspense, useId } from "react";
 
+import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 
 import styles from "./top-bar.module.scss";
 
-// Top bar of the signed-in pages: global search on the left, account menu on
-// the right.
+// Top bar of the signed-in pages: global search on the left, theme switch and
+// account menu on the right.
 export function TopBar() {
   const hintId = useId();
 
@@ -29,10 +30,13 @@ export function TopBar() {
           La recherche n’est pas encore disponible.
         </span>
       </div>
-      {/* The menu reads the session, so it streams in after the shell. */}
-      <Suspense fallback={null}>
-        <UserMenu />
-      </Suspense>
+      <div className={styles.end}>
+        <ThemeToggle />
+        {/* The menu reads the session, so it streams in after the shell. */}
+        <Suspense fallback={null}>
+          <UserMenu />
+        </Suspense>
+      </div>
     </header>
   );
 }

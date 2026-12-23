@@ -1,0 +1,23 @@
+// Tertiary icon button: no fill nor border, muted text (style guide).
+.toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--duration-fast),
+    color var(--duration-fast);
+
+  &:hover {
+    color: var(--color-text);
+    background-color: var(--color-primary-soft);
+  }
+}
