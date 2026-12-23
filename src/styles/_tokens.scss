@@ -1,73 +1,129 @@
 // Design tokens, exposed as CSS custom properties: use them everywhere as
 // var(--color-…), var(--space-…), and never hard-code a color or a spacing.
 //
+// Values come from the V1 style guide (docs/design/charte-graphique.md), which
+// wins over the mockups in docs/design/mockups/ when they disagree.
+//
 // Dark mode: each color is written once with light-dark(<light>, <dark>).
 // The browser picks the value matching `color-scheme`, which follows the
 // system setting by default. Setting data-theme="light" or "dark" on <html>
 // forces one theme (for a future theme switch).
-//
-// Placeholder neutral palette: the visual identity is designed separately.
 
 :root {
   color-scheme: light dark;
 
-  // Colors
-  --color-background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
-  --color-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
-  --color-surface: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
-  --color-muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
-  --color-muted-foreground: light-dark(oklch(0.48 0 0), oklch(0.72 0 0));
-  --color-border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 12%));
-  --color-input: light-dark(oklch(0.87 0 0), oklch(1 0 0 / 18%));
-  --color-primary: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
-  --color-primary-foreground: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
-  --color-destructive: light-dark(oklch(0.55 0.22 27), oklch(0.7 0.19 22));
-  --color-destructive-foreground: light-dark(
-    oklch(0.985 0 0),
-    oklch(0.145 0 0)
-  );
-  --color-overlay: light-dark(oklch(0 0 0 / 40%), oklch(0 0 0 / 60%));
-  --color-focus-ring: light-dark(oklch(0.55 0 0), oklch(0.75 0 0));
+  // Colors — structure
+  --color-bg: light-dark(#f3f5f8, #15191f);
+  --color-sidebar: light-dark(#e7ecf1, #1a2028);
+  --color-surface: light-dark(#ffffff, #1f262f);
+  // Very dark blue rather than near black (≥ 10.4:1 on every light background).
+  --color-text: light-dark(#243447, #e7ebf0);
+  --color-text-muted: light-dark(#5b6776, #9aa6b3);
+  --color-border: light-dark(#dce2e9, #2d3641);
+  // Field outlines: at least 3:1 against the surface.
+  --color-field-border: light-dark(#7f8a96, #6b7784);
 
-  // Family tree cards (by sex) and the lines between them
+  // Colors — action (blue grey) and highlight (ice)
+  --color-primary: light-dark(#4a5d73, #afc1d5);
+  --color-on-primary: light-dark(#ffffff, #142030);
+  --color-primary-soft: light-dark(#e3e9f0, #26313d);
+  --color-accent: light-dark(#e4eaf0, #263240);
+  --color-on-accent: light-dark(#2e4a66, #cfe0ee);
+  // A block filled with --color-accent always has this outline.
+  --color-accent-border: light-dark(#8fa1b4, #5f7285);
+
+  // Colors — states. Ochre: to complete. Sage: done. Violet: "probable".
+  // Bilberry (danger): errors and deletion only, never a mere missing field.
+  --color-warning: light-dark(#7a4e0b, #e2b45e);
+  --color-warning-soft: light-dark(#fbefd9, #3a3020);
+  --color-success: light-dark(#3d6858, #a2c9b8);
+  --color-success-soft: light-dark(#e2eee8, #1e2b26);
+  --color-info: light-dark(#5a5487, #c4bee8);
+  --color-info-soft: light-dark(#eceaf5, #28263a);
+  --color-danger: light-dark(#9a3b52, #f0a9b7);
+  --color-danger-soft: light-dark(#f7e3e8, #3a2228);
+  // Not in the style guide: text on a --color-danger fill (delete button).
+  // Same values as --color-on-primary, AA on both danger shades.
+  --color-on-danger: light-dark(#ffffff, #142030);
+
+  // Colors — misc
+  --color-chart: light-dark(#b7c5d4, #4a5a6b);
+  --color-photo-placeholder: light-dark(#d5dce4, #2b333d);
+  --color-overlay: light-dark(oklch(0 0 0 / 40%), oklch(0 0 0 / 60%));
+
+  // Family tree cards (by sex) and the lines between them. Not in the style
+  // guide yet: kept until the tree screen is redesigned.
   --color-tree-female: light-dark(oklch(0.93 0.035 10), oklch(0.33 0.05 10));
   --color-tree-male: light-dark(oklch(0.93 0.03 235), oklch(0.33 0.05 235));
   --color-tree-unknown: light-dark(oklch(0.94 0 0), oklch(0.3 0 0));
   --color-tree-link: light-dark(oklch(0.7 0 0), oklch(0.5 0 0));
 
-  // Typography (--font-sans and --font-mono are set by next/font in layout.tsx)
-  --font-body: var(--font-sans), system-ui, sans-serif;
-  --font-code: var(--font-mono), ui-monospace, monospace;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --text-3xl: 1.875rem;
-  --leading-tight: 1.25;
+  // Typography. --font-display-family and --font-ui-family are set by
+  // next/font in app/layout.tsx. The display serif is for the logo, titles,
+  // big numbers and italic dates only, and never below 16 px (--text-lg).
+  --font-display: var(--font-display-family), Georgia, serif;
+  --font-ui: var(--font-ui-family), system-ui, sans-serif;
+
+  // Interface sizes (Inter)
+  --text-xs: 0.75rem; //   12 px: help, metadata, badges
+  --text-sm: 0.8125rem; // 13 px: field labels, help
+  --text-md: 0.875rem; //  14 px: buttons, navigation, fields
+  --text-base: 0.9375rem; // 15 px: body text
+  --text-lg: 1rem; //      16 px: dates under a photo (display italic)
+  // Display sizes (Cormorant Garamond)
+  --text-xl: 1.375rem; //  22 px: sidebar logo, card title
+  --text-2xl: 1.5rem; //   24 px: dialog title, list counter
+  --text-3xl: 1.875rem; // 30 px: section title
+  --text-4xl: 2.25rem; //  36 px: KPI
+  --text-5xl: 2.5rem; //   40 px: page title
+  --text-6xl: 2.75rem; //  44 px: login page title
+
+  --leading-none: 1;
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
   --leading-normal: 1.5;
   --weight-normal: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
 
-  // Spacing (4 px scale)
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
+  // Spacing: 4 px scale, plus the half steps the mockups use.
+  --space-0-5: 0.125rem; // 2 px
+  --space-1: 0.25rem; //    4 px
+  --space-1-5: 0.375rem; // 6 px
+  --space-2: 0.5rem; //     8 px
+  --space-2-5: 0.625rem; // 10 px
+  --space-3: 0.75rem; //    12 px
+  --space-3-5: 0.875rem; // 14 px
+  --space-4: 1rem; //       16 px
+  --space-5: 1.25rem; //    20 px
+  --space-6: 1.5rem; //     24 px
+  --space-7: 1.75rem; //    28 px
+  --space-8: 2rem; //       32 px
+  --space-10: 2.5rem; //    40 px
+  --space-12: 3rem; //      48 px
+  --space-14: 3.5rem; //    56 px
+  --space-16: 4rem; //      64 px
 
-  // Shapes and motion
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-full: 9999px;
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 8%);
-  --shadow-md: 0 4px 12px oklch(0 0 0 / 12%);
+  // Shapes
+  --radius-sm: 0.375rem; // 6 px: checkbox
+  --radius-md: 0.5rem; //   8 px: controls, photos
+  --radius-lg: 0.75rem; //  12 px: cards
+  --radius-xl: 0.875rem; // 14 px: dialogs
+  --radius-full: 9999px; // badges, avatars
+  --shadow-sm: 0 1px 2px light-dark(rgb(31 41 51 / 12%), rgb(0 0 0 / 40%));
+  --shadow-md: 0 4px 12px light-dark(rgb(31 41 51 / 10%), rgb(0 0 0 / 40%));
+  --shadow-dialog: 0 12px 32px light-dark(rgb(31 41 51 / 10%), rgb(0 0 0 / 45%));
+
+  // Layout
+  --sidebar-width: 16rem; //       256 px
+  --content-max-width: 72.5rem; // 1160 px
+  --search-max-width: 26.25rem; // 420 px
+  --control-height: 2.5rem; //     40 px
+  --control-height-lg: 2.75rem; // 44 px (login page, touch targets)
+  --avatar-size: 2.125rem; //      34 px
+  --icon-size: 1.125rem; //        18 px
+
+  // Motion
   --duration-fast: 120ms;
   --duration-normal: 200ms;
 }

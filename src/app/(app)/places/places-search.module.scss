@@ -15,7 +15,7 @@
 .icon {
   position: absolute;
   left: var(--space-3);
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
   pointer-events: none;
 }
 
@@ -25,7 +25,7 @@
 }
 
 .pending {
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
   white-space: nowrap;
 }

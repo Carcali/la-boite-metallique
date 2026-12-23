@@ -8,7 +8,7 @@
   aspect-ratio: 1;
   margin-bottom: var(--space-6);
   object-fit: cover;
-  background-color: var(--color-muted);
+  background-color: var(--color-photo-placeholder);
   border-radius: var(--radius-lg);
 }
 
@@ -31,8 +31,8 @@
   border-radius: var(--radius-lg);
 
   dt {
-    font-size: var(--text-sm);
-    color: var(--color-muted-foreground);
+    font-size: var(--text-md);
+    color: var(--color-text-muted);
   }
 
   dd {
@@ -54,15 +54,15 @@
 
 .missing {
   font-weight: var(--weight-normal);
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
 }
 
 .missingCriteria {
   display: block;
   margin-top: var(--space-1);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: var(--weight-normal);
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
 }
 
 // Notes keep the line breaks typed in the form.

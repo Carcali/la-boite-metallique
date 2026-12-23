@@ -18,10 +18,18 @@ $breakpoints: (
   }
 }
 
-// Visible focus indicator for keyboard navigation (accessibility).
+// Visible focus indicator for keyboard navigation (accessibility): 2 px of
+// --color-primary, 1 px away (style guide). Never remove it.
 @mixin focus-ring {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+// Display serif: logo, titles, big numbers, italic dates. Never below 16 px.
+@mixin display-font {
+  font-family: var(--font-display);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.005em;
 }
 
 // Hidden on screen, still read by screen readers.

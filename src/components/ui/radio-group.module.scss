@@ -6,7 +6,7 @@
 
 .legend {
   margin-bottom: var(--space-2);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: var(--weight-medium);
 }
 
@@ -30,6 +30,6 @@
 }
 
 .error {
-  font-size: var(--text-sm);
-  color: var(--color-destructive);
+  font-size: var(--text-md);
+  color: var(--color-danger);
 }

@@ -7,8 +7,8 @@
 }
 
 .help {
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }
 
 .list {
@@ -27,7 +27,7 @@
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-3);
-  background-color: var(--color-background);
+  background-color: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 
@@ -44,7 +44,7 @@
   justify-content: center;
   width: 2rem;
   height: 2.5rem;
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
   // The finger drags the row instead of scrolling the page.
   touch-action: none;
   cursor: grab;
@@ -53,8 +53,8 @@
   border-radius: var(--radius-md);
 
   &:hover {
-    color: var(--color-foreground);
-    background-color: var(--color-muted);
+    color: var(--color-text);
+    background-color: var(--color-primary-soft);
   }
 
   &:focus-visible {
@@ -71,7 +71,7 @@
   min-width: 2ch;
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -92,8 +92,8 @@
 // One line in the list: the whole text is on the chapter's page.
 .description {
   overflow: hidden;
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -101,8 +101,8 @@
 .photoCount {
   display: none;
   flex-shrink: 0;
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 
   @include up(sm) {
     display: inline;
@@ -125,12 +125,12 @@
 }
 
 .status {
-  min-height: calc(var(--text-sm) * var(--leading-normal));
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  min-height: calc(var(--text-md) * var(--leading-normal));
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }
 
 .statusError {
-  font-size: var(--text-sm);
-  color: var(--color-destructive);
+  font-size: var(--text-md);
+  color: var(--color-danger);
 }

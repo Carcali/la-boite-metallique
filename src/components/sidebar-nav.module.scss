@@ -1,0 +1,161 @@
+@use "mixins" as *;
+
+// Small screens: a bar above the content (logo + "Menu"), the navigation
+// unfolds below it. From md: a fixed column on the left, always unfolded.
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  background-color: var(--color-sidebar);
+  border-bottom: 1px solid var(--color-border);
+
+  @include up(md) {
+    position: sticky;
+    top: 0;
+    gap: var(--space-5);
+    height: 100dvh;
+    padding: var(--space-5) var(--space-3-5) var(--space-6);
+    overflow-y: auto;
+    border-right: 1px solid var(--color-border);
+    border-bottom: 0;
+  }
+}
+
+.top {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  gap: var(--space-2-5);
+  align-items: center;
+  padding-inline: var(--space-2-5);
+  color: var(--color-text);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+
+.logoMark {
+  flex: none;
+}
+
+.brandName {
+  @include display-font;
+
+  font-size: var(--text-xl);
+  line-height: 1.05;
+}
+
+.menuButton {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3-5);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  cursor: pointer;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  @include up(md) {
+    display: none;
+  }
+}
+
+.content {
+  &[data-state="closed"] {
+    display: none;
+  }
+
+  @include up(md) {
+    &[data-state="closed"] {
+      display: block;
+    }
+  }
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-bottom: var(--space-2);
+
+  @include up(md) {
+    padding-bottom: 0;
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.groupTitle {
+  padding: 0 var(--space-3) var(--space-1-5);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  font-size: var(--text-md);
+  color: var(--color-text);
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast);
+
+  &:hover {
+    background-color: var(--color-surface);
+  }
+
+  // Current page: ice fill, always with its outline (style guide).
+  &[aria-current="page"] {
+    font-weight: var(--weight-semibold);
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent-border);
+  }
+}
+
+.icon {
+  flex: none;
+}
+
+.label {
+  flex: 1;
+}
+
+.badge {
+  padding: 1px var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  border-radius: var(--radius-full);
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}

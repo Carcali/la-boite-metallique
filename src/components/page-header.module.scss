@@ -1,8 +1,10 @@
+@use "mixins" as *;
+
 .header {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
 }
 
 .back {
@@ -10,12 +12,12 @@
   gap: var(--space-1);
   align-items: center;
   align-self: flex-start;
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
   text-decoration: none;
 
   &:hover {
-    color: var(--color-foreground);
+    color: var(--color-text);
   }
 }
 
@@ -28,11 +30,15 @@
 }
 
 .title {
+  @include display-font;
+
   font-size: var(--text-3xl);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  letter-spacing: -0.02em;
+  line-height: 1.1;
   overflow-wrap: anywhere;
+
+  @include up(md) {
+    font-size: var(--text-5xl);
+  }
 }
 
 .actions {
@@ -43,5 +49,5 @@
 
 .description {
   max-width: 40rem;
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
 }

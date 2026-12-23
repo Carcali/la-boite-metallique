@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>V1 — fiche photo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,500;1,500&family=Old+Standard+TT:ital,wght@0,400;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.r .serif,.r [style*="var(--serif"]{font-size-adjust:var(--serif-adj)}
+.serif{font-family:var(--serif);font-weight:500;letter-spacing:-.005em}
+.r{--bg:#F3F5F8;--side:#E7ECF1;--card:#FFFFFF;--ink:#1F2933;--mu:#5B6776;--line:#DCE2E9;--field:#7F8A96;--pri:#4A5D73;--onpri:#FFFFFF;--pribg:#E3E9F0;--ice:#E4EAF0;--icetx:#2E4A66;--iceline:#8FA1B4;--warn:#7A4E0B;--warnbg:#FBEFD9;--sage:#3D6858;--sagebg:#E2EEE8;--lav:#5A5487;--lavbg:#ECEAF5;--ber:#9A3B52;--berbg:#F7E3E8;--slot:#D5DCE4;font-family:'Inter',sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
+.r.dark{--bg:#15191F;--side:#1A2028;--card:#1F262F;--ink:#E7EBF0;--mu:#9AA6B3;--line:#2D3641;--field:#6B7784;--pri:#AFC1D5;--onpri:#142030;--pribg:#26313D;--ice:#263240;--icetx:#CFE0EE;--iceline:#5F7285;--warn:#E2B45E;--warnbg:#3A3020;--sage:#A2C9B8;--sagebg:#1E2B26;--lav:#C4BEE8;--lavbg:#28263A;--ber:#F0A9B7;--berbg:#3A2228;--slot:#2B333D;color-scheme:dark}
+a{color:var(--pri)}
+.btn{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;box-sizing:border-box;cursor:pointer}
+.btn.p{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+input,select{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--field);border-radius:8px;min-height:40px;padding:0 12px;box-sizing:border-box;width:100%;min-width:0}
+input:focus,select:focus{outline:2px solid var(--pri);outline-offset:1px}
+input::placeholder{color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.pill{font-family:'Inter',sans-serif;display:inline-flex;align-items:center;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cert{font:inherit;font-size:12px;font-weight:600;border:0;border-radius:99px;padding:4px 10px;min-height:30px;background:transparent;color:var(--mu);cursor:pointer}
+.sec{margin:0;font-size:12px;font-weight:600;color:var(--mu)}
+</style>
+</helmet>
+<div class="r {{mode}}" style="--serif:{{serifCss}};--serif-adj:{{serifAdj}};display:flex;flex-wrap:wrap;min-height:1250px">
+<div style="flex:1 1 256px;max-width:256px;background:var(--side);border-right:1px solid var(--line)"><dc-import name="V1Sidebar" active="queue" role="editor" hint-size="256px,520px"></dc-import></div>
+<div style="flex:999 1 560px;min-width:0">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 40px;background:var(--card);border-bottom:1px solid var(--line)">
+<label style="position:relative;flex:0 1 420px;min-width:200px"><span class="sr">Rechercher</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="position:absolute;left:12px;top:12px;color:var(--mu)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Rechercher une photo, une personne, un lieu…" style="padding-left:38px"></label>
+<a href="V1Login.dc.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-height:44px"><span aria-hidden="true" style="width:34px;height:34px;border-radius:50%;background:var(--ice);color:var(--icetx);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px">SK</span><span style="line-height:1.2"><span style="display:block;font-size:14px;font-weight:600">Sylvie K.</span><span style="font-size:12px;color:var(--mu)">Éditeur</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></a>
+</header>
+
+<main style="padding:28px 40px 56px;max-width:1160px;margin:0 auto;box-sizing:border-box">
+<nav aria-label="Fil d'Ariane" style="font-size:13px;color:var(--mu);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><span><a href="V1Gallery.dc.html">Galerie</a> / Fiche n° 126</span><span>File à compléter : <span style="font-weight:600;color:var(--ink)">1 sur 312</span> · <a href="V1PhotoForm.dc.html">Passer cette photo</a></span></nav>
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin:8px 0 22px">
+<div><h1 class="serif" style="margin:0;font-size:40px;font-weight:500;line-height:1.1;display:flex;flex-wrap:wrap;align-items:center;gap:10px">Mariage de Jeanne et Pierre <span class="pill" style="background:var(--warnbg);color:var(--warn)">Incomplète · 80 %</span></h1><p style="margin:4px 0 0;color:var(--mu);font-size:14px">scan_0126.jpg · ajoutée par Julien le 2 décembre 2026</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><a href="V1Gallery.dc.html" class="btn" style="border-color:transparent;background:transparent;color:var(--mu)">Annuler</a><a href="V1PhotoForm.dc.html" class="btn">Enregistrer et suivante</a><a href="V1Gallery.dc.html" class="btn p">Enregistrer</a></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+
+<div style="flex:1.15 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div class="card" style="padding:14px">
+<div role="tablist" aria-label="Face du tirage" style="display:inline-flex;background:var(--bg);border-radius:8px;padding:3px;margin-bottom:12px"><button type="button" role="tab" aria-selected="true" class="btn" style="min-height:32px;border:0;box-shadow:0 1px 2px rgba(31,41,51,.12)">Recto</button><button type="button" role="tab" aria-selected="false" class="btn" style="min-height:32px;border:0;background:transparent;color:var(--mu)">Verso</button></div>
+<div data-picture-slot style="width:100%;aspect-ratio:4 / 3;background:var(--slot);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:13px">Scan recto</div>
+<p style="margin:12px 2px 0;font-size:14px;color:var(--mu)">Au verso, au crayon : « à mes chers parents et ma petite Olga ».</p>
+</div>
+
+<section class="card" style="padding:20px 22px" aria-labelledby="people">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><h2 id="people" class="serif" style="margin:0;font-size:23px;font-weight:500;line-height:1.2">Personnes sur la photo</h2><span style="font-size:13px;color:var(--mu)">3 identifiées</span></div>
+<ul style="list-style:none;margin:0;padding:0">
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)"><span aria-hidden="true" style="width:34px;height:34px;border-radius:50%;background:var(--sagebg);color:var(--sage);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none">J</span><div style="flex:1 1 170px;min-width:0"><a href="V1PersonForm.dc.html" style="color:var(--ink);font-weight:600;text-decoration:none">Jeanne</a><input aria-label="Position de Jeanne" value="au centre, robe blanche" style="min-height:32px;margin-top:4px;font-size:13px"></div><div role="group" aria-label="Certitude pour Jeanne" style="display:flex;gap:2px;background:var(--bg);border-radius:99px;padding:2px"><button type="button" class="cert" aria-pressed="true" style="background:var(--sagebg);color:var(--sage)">Certaine</button><button type="button" class="cert" aria-pressed="false">Probable</button><button type="button" class="cert" aria-pressed="false">À confirmer</button></div><button type="button" aria-label="Retirer Jeanne" style="border:0;background:none;color:var(--mu);width:36px;height:36px;cursor:pointer"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></li>
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)"><span aria-hidden="true" style="width:34px;height:34px;border-radius:50%;background:var(--sagebg);color:var(--sage);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none">P</span><div style="flex:1 1 170px;min-width:0"><a href="V1PersonForm.dc.html" style="color:var(--ink);font-weight:600;text-decoration:none">Pierre</a><input aria-label="Position de Pierre" value="à sa gauche" style="min-height:32px;margin-top:4px;font-size:13px"></div><div role="group" aria-label="Certitude pour Pierre" style="display:flex;gap:2px;background:var(--bg);border-radius:99px;padding:2px"><button type="button" class="cert" aria-pressed="true" style="background:var(--sagebg);color:var(--sage)">Certaine</button><button type="button" class="cert" aria-pressed="false">Probable</button><button type="button" class="cert" aria-pressed="false">À confirmer</button></div><button type="button" aria-label="Retirer Pierre" style="border:0;background:none;color:var(--mu);width:36px;height:36px;cursor:pointer"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></li>
+<li style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)"><span aria-hidden="true" style="width:34px;height:34px;border-radius:50%;background:var(--lavbg);color:var(--lav);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none">OK</span><div style="flex:1 1 170px;min-width:0"><a href="V1PersonForm.dc.html" style="color:var(--ink);font-weight:600;text-decoration:none">Olga Kouchnareff</a><input aria-label="Position d'Olga Kouchnareff" value="2e à gauche, rang du haut" style="min-height:32px;margin-top:4px;font-size:13px"></div><div role="group" aria-label="Certitude pour Olga Kouchnareff" style="display:flex;gap:2px;background:var(--bg);border-radius:99px;padding:2px"><button type="button" class="cert" aria-pressed="false">Certaine</button><button type="button" class="cert" aria-pressed="true" style="background:var(--lavbg);color:var(--lav)">Probable</button><button type="button" class="cert" aria-pressed="false">À confirmer</button></div><button type="button" aria-label="Retirer Olga Kouchnareff" style="border:0;background:none;color:var(--mu);width:36px;height:36px;cursor:pointer"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></li>
+</ul>
+<div style="display:flex;gap:10px;margin-top:14px"><label style="flex:1"><span class="sr">Ajouter une personne</span><input placeholder="Ajouter une personne…"></label><a href="V1PersonForm.dc.html" class="btn">Nouvelle fiche</a></div>
+</section>
+</div>
+
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<form class="card" style="padding:22px 24px;display:flex;flex-direction:column;gap:16px">
+<p class="sec">Identification</p>
+<label class="lbl">Titre<input value="Mariage de Jeanne et Pierre"></label>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><legend class="lbl" style="padding:0;margin-bottom:6px">Date</legend>
+<div role="group" aria-label="Précision de la date" style="display:flex;flex-wrap:wrap;gap:2px;background:var(--bg);border-radius:8px;padding:3px">
+<sc-for list="{{precisions}}" as="p" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{p.pressed}}" onClick="{{p.pick}}" style="flex:1;font:inherit;font-size:13px;font-weight:600;border:0;border-radius:6px;min-height:32px;padding:0 8px;cursor:pointer;background:{{p.bg}};color:{{p.fg}};box-shadow:{{p.shadow}}">{{p.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{isDay}}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:70px minmax(0,1fr) 90px;gap:8px"><input aria-label="Jour" value="12"><select aria-label="Mois"><option>juin</option></select><input aria-label="Année" value="1958"></div></sc-if>
+<sc-if value="{{isMonth}}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px"><select aria-label="Mois"><option>juin</option></select><input aria-label="Année" value="1958"></div></sc-if>
+<sc-if value="{{isYear}}" hint-placeholder-val="{{ true }}"><input aria-label="Année" value="1958" style="width:120px"></sc-if>
+<sc-if value="{{isDecade}}" hint-placeholder-val="{{ false }}"><select aria-label="Décennie"><option>années 1950</option></select></sc-if>
+<sc-if value="{{isCirca}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px"><input aria-label="Vers l'année" value="1958" style="width:120px"><span style="font-size:13px;color:var(--mu)">de 1956 à 1960</span></div></sc-if>
+<p style="margin:0;font-size:13px;color:var(--mu)">S'affichera : <span style="color:var(--ink);font-weight:500">{{datePreview}}</span></p>
+</fieldset>
+<label class="lbl">Lieu<select><option>Saint-Quentin-de-Baron (Gironde)</option></select></label>
+<label class="lbl">Chapitre<select><option>Les années bordelaises</option></select></label>
+<div style="border-top:1px solid var(--line);margin:4px -24px 0;padding:16px 24px 0;display:flex;flex-direction:column;gap:16px">
+<p class="sec">Pour le livre</p>
+<label class="lbl">Légende<input placeholder="Jeanne et Pierre à la sortie de la mairie" aria-describedby="cap-help" style="border-color:var(--warn)"><span id="cap-help" style="font-weight:400;color:var(--mu)">Courte : elle accompagnera la photo dans le livre.</span></label>
+<div class="lbl"><span id="story">Récit</span>
+<div style="border:1px solid var(--field);border-radius:8px">
+<div role="toolbar" aria-label="Mise en forme" style="display:flex;gap:2px;border-bottom:1px solid var(--line);padding:2px 4px"><button type="button" aria-label="Gras" style="border:0;background:none;min-width:34px;min-height:34px;font-weight:700;color:var(--ink);cursor:pointer">B</button><button type="button" aria-label="Italique" style="border:0;background:none;min-width:34px;min-height:34px;font-style:italic;color:var(--ink);cursor:pointer">I</button></div>
+<div role="textbox" aria-multiline="true" aria-labelledby="story" tabindex="0" style="min-height:80px;padding:10px 12px;font-size:14px;font-weight:400;line-height:1.55">Mariage célébré à la mairie de Saint-Quentin-de-Baron.</div>
+</div></div>
+</div>
+</form>
+
+<section class="card" style="padding:18px 20px;background:var(--ice);border-color:var(--iceline)" aria-labelledby="compl">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="compl" style="margin:0;font-size:14px;font-weight:600;color:var(--icetx)">Complétion de la fiche</h2><span style="font-size:32px;font-weight:500;line-height:1;font-family:var(--serif);">80 %</span></div>
+<div style="height:6px;background:var(--card);border-radius:99px;margin:10px 0 12px"><div style="width:80%;height:100%;background:var(--pri);border-radius:99px"></div></div>
+<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:13px">
+<li>✓ Titre</li><li>✓ Date</li><li>✓ Lieu</li><li>✓ Personnes</li><li style="color:var(--warn);font-weight:600">○ Légende manquante</li>
+</ul>
+</section>
+</div>
+
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"serif":{"editor":"enum","options":["Cormorant Garamond","EB Garamond","Old Standard TT","Bodoni Moda","Newsreader","Fraunces"],"default":"Cormorant Garamond","section":"Typographie"},"dark":{"editor":"boolean","default":false,"section":"Thème"},"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { precision: 'year' }; }
+  renderVals() {
+    const cur = this.state.precision;
+    const defs = [['day','Jour'],['month','Mois'],['year','Année'],['decade','Décennie'],['circa','Vers']];
+    const previews = { day: '12 juin 1958', month: 'juin 1958', year: '1958', decade: 'années 1950', circa: 'vers 1958' };
+    return {
+      mode: this.props.dark ? 'dark' : '', serifCss: `'${this.props.serif ?? 'Cormorant Garamond'}', serif`, serifAdj: (this.props.serif ?? 'Cormorant Garamond') === 'Cormorant Garamond' ? 'none' : '0.42',
+      precisions: defs.map(([id, label]) => ({
+        label,
+        pressed: id === cur ? 'true' : 'false',
+        bg: id === cur ? 'var(--card)' : 'transparent',
+        fg: id === cur ? 'var(--pri)' : 'var(--mu)',
+        shadow: id === cur ? '0 1px 2px rgba(31,41,51,.12)' : 'none',
+        pick: () => this.setState({ precision: id })
+      })),
+      isDay: cur === 'day', isMonth: cur === 'month', isYear: cur === 'year', isDecade: cur === 'decade', isCirca: cur === 'circa',
+      datePreview: previews[cur]
+    };
+  }
+}
+</script>
+</body>
+</html>

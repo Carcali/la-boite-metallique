@@ -6,7 +6,7 @@
 
 .table {
   width: 100%;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   border-collapse: collapse;
 
   th,
@@ -18,7 +18,7 @@
 
   th {
     font-weight: var(--weight-medium);
-    color: var(--color-muted-foreground);
+    color: var(--color-text-muted);
     white-space: nowrap;
     background-color: var(--color-surface);
   }

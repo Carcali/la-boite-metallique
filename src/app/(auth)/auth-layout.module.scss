@@ -16,7 +16,7 @@
   width: 100%;
   max-width: 24rem;
   padding: var(--space-6);
-  background-color: var(--color-background);
+  background-color: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
@@ -27,9 +27,9 @@
 }
 
 .brand {
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
-  color: var(--color-muted-foreground);
+  color: var(--color-text-muted);
   text-align: center;
   letter-spacing: 0.04em;
   text-transform: uppercase;

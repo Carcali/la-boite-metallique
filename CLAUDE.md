@@ -141,14 +141,17 @@ src/
 │   ├── ui/                       composants de base : button, button-link, form-field, field, input, select,
 │   │                             textarea, radio-group, table, pagination, alert-dialog (Radix)…
 │   │                             chacun avec son .module.scss
-│   └── ...                       composants partagés : app-nav, page-header, page-loading, empty-state,
-│                                 delete-dialog, fuzzy-date-field (date floue guidée), suggestion-input
-│                                 (texte + suggestions), place-input (lieu), person-choice-fields
+│   └── ...                       composants partagés : app-sidebar + sidebar-nav (barre latérale, entrées
+│                                 et groupes), top-bar (recherche, theme-toggle, user-menu + account-menu),
+│                                 page-header, page-loading, empty-state, delete-dialog, fuzzy-date-field
+│                                 (date floue guidée), suggestion-input (texte + suggestions), place-input (lieu),
+│                                 person-choice-fields
 │                                 (fiche existante ou nouvelle)…
 ├── testing/                      aides de test : images JPEG / PDF fabriquées (Vitest et global-setup e2e)
 ├── styles/                       Sass partagé, chargé par son nom (`@use "mixins" as *;`)
-│   ├── _tokens.scss              variables CSS du thème (couleurs clair/sombre, espacements, typo)
-│   ├── _mixins.scss              points de rupture, anneau de focus, visually-hidden
+│   ├── _tokens.scss              variables CSS du thème, noms de la charte (docs/design/charte-graphique.md) :
+│   │                             couleurs clair/sombre, espacements, typo, rayons, gabarit
+│   ├── _mixins.scss              points de rupture, anneau de focus, display-font (serif), visually-hidden
 │   └── _reset.scss               reset CSS
 └── emails/                       modèles React Email
 compose.yaml                      services de développement (Docker) : PostgreSQL, RustFS
@@ -318,7 +321,9 @@ docs/                             cahier des charges, décisions
 - **Toujours les tokens du thème** (`var(--color-…)`, `var(--space-…)`, `var(--radius-…)`…) : jamais de couleur
   ni d'espacement en dur. Un token manquant s'ajoute dans `styles/_tokens.scss`.
 - **Mode sombre** : toute couleur se déclare avec `light-dark(<clair>, <sombre>)` dans `_tokens.scss`.
-  Le thème suit le système ; `data-theme="light" | "dark"` sur `<html>` force l'un ou l'autre.
+  Le thème suit le système ; le bouton de la barre du haut (`ThemeToggle`) force l'un ou l'autre : choix gardé
+  dans `localStorage` et posé en `data-theme="light" | "dark"` sur `<html>` par un script en `<head>` avant
+  l'affichage (`lib/theme.ts`), pour éviter un flash de l'autre thème.
 - Composants interactifs (dialogue, menu, liste déroulante, onglets…) : primitives Radix, stylées en Sass
   (états via les attributs `data-state`, `data-disabled`…), plutôt que de recoder le comportement.
 - CSS fourni par une bibliothèque (react-photo-album, yet-another-react-lightbox) : importé dans le composant
